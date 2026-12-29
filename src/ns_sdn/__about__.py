@@ -58,7 +58,7 @@ __description__ = (
     "Non-Stationary Spectral Decomposition Network: a neural state-space model"
     " emitting an interpretable time-varying spectral decomposition."
 )
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __copyright__ = "Copyright (c) 2026 Nikhil Sunder"
 __author__ = "Nikhil Sunder"
 __email__ = "nsunder724@gmail.com"

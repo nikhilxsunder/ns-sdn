@@ -1,5 +1,5 @@
 {% set name = "ns-sdn" %}
-{% set version = "1.0.0" %}
+{% set version = "1.1.0" %}
 {% set python_min = "3.12" %}
 
 package:
@@ -23,6 +23,7 @@ requirements:
   run:
     - python >={{ python_min }}
     - numpy >=1.26
+    - cultivars-engine ==0.0.8
     - pytorch >=2.2
 
 test:

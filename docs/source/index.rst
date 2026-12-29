@@ -70,7 +70,8 @@ Release status
 Install
 -------
 
-Python 3.12 or newer. The core depends on :mod:`numpy` and :mod:`torch`;
+Python 3.12 or newer. The core depends on :mod:`numpy`, :mod:`torch`
+and ``cultivars-engine``;
 :mod:`pandas` is optional and switches on ``to_pandas()`` on every
 result, and :mod:`fedfred` is optional and fetches the FRED series the
 examples use.

@@ -39,7 +39,8 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "cultivars-engine==0.0.3",
+    "numpy>=1.26",
+    "cultivars-engine==0.0.8",
     "torch>=2.2",
 ]
 

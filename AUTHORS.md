@@ -27,4 +27,5 @@ practice and for the ways to help that do not involve writing code.
 - The Federal Reserve Bank of St. Louis for FRED, the source of the series
   the papers and the examples use. ns-sdn is not affiliated with the Federal
   Reserve Bank of St. Louis; FRED is its registered trademark.
-- The maintainers of numpy and PyTorch, the package's two dependencies.
+- The maintainers of numpy and PyTorch, the package's two third-party
+  dependencies.

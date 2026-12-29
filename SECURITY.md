@@ -207,7 +207,7 @@ after producing them.
 **The signed tag.**
 
 ```sh
-git verify-tag v1.0.0
+git verify-tag v1.1.0
 ```
 
 **The GPG signature on an artifact.** The maintainer's public key is on the
@@ -216,7 +216,7 @@ GitHub profile (`https://github.com/nikhilxsunder.gpg`) and on
 
 ```sh
 curl -fsSL https://github.com/nikhilxsunder.gpg | gpg --import
-gpg --verify ns_sdn-1.0.0.tar.gz.asc ns_sdn-1.0.0.tar.gz
+gpg --verify ns_sdn-1.1.0.tar.gz.asc ns_sdn-1.1.0.tar.gz
 ```
 
 **The Sigstore bundle**, which ties the artifact to the workflow that built
@@ -224,8 +224,8 @@ it:
 
 ```sh
 pip install sigstore
-sigstore verify github ns_sdn-1.0.0.tar.gz \
-  --bundle ns_sdn-1.0.0.tar.gz.sigstore.json \
+sigstore verify github ns_sdn-1.1.0.tar.gz \
+  --bundle ns_sdn-1.1.0.tar.gz.sigstore.json \
   --repository nikhilxsunder/ns-sdn
 ```
 
@@ -239,7 +239,7 @@ sigstore verify github ns_sdn-1.0.0.tar.gz \
 
 Adapted from Saltzer and Schroeder to a research compute library:
 
-1. **Economy of mechanism.** One model, two runtime dependencies, a small
+1. **Economy of mechanism.** One model, three runtime dependencies, a small
    fixed subset of torch, and a layered engine keep the trusted base small.
 2. **Fail-safe defaults.** Strict validation, explicit seeding, a fit that
    raises on divergence rather than returning garbage.

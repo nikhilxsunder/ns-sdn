@@ -11,6 +11,8 @@ a public surface is listed under _Changed_.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
 ### Added
 
 - `Penalties.offset`, a drift penalty on the phase-offset paths (squared
@@ -37,6 +39,8 @@ a public surface is listed under _Changed_.
 
 ### Changed
 
+- `cultivars-engine==0.0.8` is now a runtime dependency, pinned to the
+  version `cultivars` pins, alongside `numpy>=1.26` and `torch>=2.2`.
 - The synthetic gallery example now fits the series twice, under the
   published weights (the trend head reproduces the series) and under a
   soft-then-stiff cutoff schedule started from the periodogram of the
@@ -173,7 +177,8 @@ model-fit-result pattern.
 
 Name reservation on PyPI. No functionality.
 
-[Unreleased]: https://github.com/nikhilxsunder/ns-sdn/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/nikhilxsunder/ns-sdn/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/nikhilxsunder/ns-sdn/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/nikhilxsunder/ns-sdn/compare/v1.0.0a1...v1.0.0
 [1.0.0a1]: https://github.com/nikhilxsunder/ns-sdn/releases/tag/v1.0.0a1
 [0.0.1]: https://pypi.org/project/ns-sdn/0.0.1/

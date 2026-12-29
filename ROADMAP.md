@@ -6,7 +6,7 @@ gated on exit criteria, not dates. Issue-level tracking lives in the
 [GitHub milestones](https://github.com/nikhilxsunder/ns-sdn/milestones);
 this file is the summary those milestones roll up to.
 
-Last updated: 2026-10-14
+Last updated: 2026-12-29
 
 ## Status
 
@@ -15,9 +15,10 @@ Last updated: 2026-10-14
 | 0.0.1   | Name reservation on PyPI                                                   | Released            |
 | 1.0.0a1 | The IEEE-ORSS model through the cultivars model-fit-result pattern         | Released 2026-10-14 |
 | 1.0.0   | Stable: API guarantee on the published model and its result                | Released 2026-10-14 |
-| 1.0.x   | Validation evidence: reproduction fixture, business-day refit, conda-forge | In progress         |
-| 1.1.0   | The journal paper's instruments: corrected spectral coordinates, ablations | Planned             |
-| 1.2.0   | Applications: term structure, business cycles, cultivars integration       | Planned             |
+| 1.1.0   | Readable decompositions: cutoff penalties and frequency initialization     | Released 2026-12-29 |
+| 1.1.x   | Validation evidence: reproduction fixture, business-day refit, conda-forge | In progress         |
+| 1.2.0   | The journal paper's instruments: corrected spectral coordinates, ablations | Planned             |
+| 1.3.0   | Applications: term structure, business cycles, cultivars integration       | Planned             |
 
 ## Principles
 
@@ -30,8 +31,8 @@ Last updated: 2026-10-14
    whether they are easier to read and harder to misread.
 3. **Permutation-invariant diagnostics.** Claims about regimes are made in
    coordinates that survive a refit, never in component indices.
-4. **Two runtime dependencies.** numpy and torch. Dataframes, FRED access
-   and plotting are extras.
+4. **Three runtime dependencies.** numpy, torch and cultivars-engine.
+   Dataframes, FRED access and plotting are extras.
 5. **One pattern.** The specification, fit and result discipline of
    cultivars, so the model can be exposed there and so a user of either
    library can read the other.
@@ -51,7 +52,16 @@ DOI per release, `CITATION.cff` carrying both).
 From 1.0.0 onward, a change that alters the output of the default
 configuration on the published data requires a major version.
 
-## 1.0.x: validation evidence
+## 1.1.0: readable decompositions
+
+The published penalty weights let the trend head reproduce the series. This
+release adds what it takes to read a fit as a decomposition instead, every
+piece of it off by default: `Penalties.offset`, `Penalties.from_cutoff` and
+`NSSDN(frequency_init=...)`, with the synthetic gallery example and the
+nuances page showing their use. The output of the default configuration
+does not change.
+
+## 1.1.x: validation evidence
 
 Patch releases that add evidence without touching the API: the proof that
 the package reproduces the papers and that the surrounding machinery works
@@ -80,7 +90,7 @@ end to end.
 **Exit criteria.** All of the above, each landing in the patch release that
 carries it, with no change to a public surface.
 
-## 1.1.0: the journal paper's instruments
+## 1.2.0: the journal paper's instruments
 
 The long-form paper presents NS-SDN as one self-consistent architecture
 whose interpretive object is the time-local spectral measure. The package
@@ -91,10 +101,8 @@ work that supports it:
   that makes the ORSS "spectral entanglement" observation a measurement
   rather than a description. Both live on `SpectralState` next to the
   existing coordinates, which stay as they are.
-- **Initialization and optimizer.** The frequency head's initialization
-  (softplus at zero places every component near 0.69 radians per step) and
-  the staged schedule become named, documented choices with an initializer
-  option, so the trend-absorption behaviour documented on the nuances page
+- **Optimizer.** The frequency initializer shipped in 1.1.0; the staged
+  schedule becomes a named, documented choice as well, so the trend-absorption behaviour documented on the nuances page
   can be studied rather than worked around.
 - **Controlled-simulation ablations.** A `simulate` helper that generates
   series with planted trends, chirps, amplitude steps and regime changes,
@@ -104,7 +112,7 @@ work that supports it:
   exogenous macro and financial series over rolling windows, the test of
   whether a component's movement is economically attributable.
 
-## 1.2.0: applications and integration
+## 1.3.0: applications and integration
 
 - **Term structure.** Fits across the Treasury curve (DGS1 to DGS30), with
   the spectral state compared across maturities, and the yield-curve
