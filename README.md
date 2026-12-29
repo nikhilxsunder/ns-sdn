@@ -212,7 +212,7 @@ Packages re-export modules rather than classes; import the model from the module
 - Stable: <https://nikhilxsunder.github.io/ns-sdn/stable/>
 - Development: <https://nikhilxsunder.github.io/ns-sdn/dev/>
 
-The user guide derives the model and explains how to read each path, the two forecast protocols and the spectral-state coordinates; the nuances page lists what the model does that a reader of the papers may not expect (the trend head absorbing the series on short schedules, the calendar-fill frequency artifact, permutation identifiability). The API reference is generated from the docstrings, every one of which carries a runnable example; the examples double as the doctest suite.
+The user guide derives the model and explains how to read each path, the two forecast protocols and the spectral-state coordinates; the nuances page lists what the model does that a reader of the papers may not expect (the trend head absorbing the series under the published penalty weights, and the cutoff penalties and periodogram initialization that stop it; the calendar-fill frequency artifact; permutation identifiability). The API reference is generated from the docstrings, every one of which carries a runnable example; the examples double as the doctest suite.
 
 ## Development
 
@@ -223,7 +223,7 @@ uv sync --group dev
 uv run pytest                                            # doctests + tests, with coverage
 uv run ruff check src/ns_sdn tests examples
 uv run ruff format --check src/ns_sdn tests examples
-uv run mypy
+uv run ty check
 uv run make -C docs html                                 # documentation, running the examples
 ```
 

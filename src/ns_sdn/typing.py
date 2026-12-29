@@ -34,6 +34,9 @@ with modeling content, never a display option:
   (``"mse"`` or ``"huber"``).
 * :data:`Scaling` -- how the sample is mapped before training
   (``"minmax"`` or ``"none"``).
+* :data:`FrequencyInit` -- where the frequency head starts
+  (``"default"`` or ``"periodogram"``; an explicit array is also
+  accepted by the constructor).
 
 The aliases are defined in ``engine._core._types`` and re-exported here
 so that user code imports them from a public module; the docstring of
@@ -64,6 +67,6 @@ Example:
 
 from __future__ import annotations
 
-from .engine._core._types import Alignment, Objective, Scaling, Transition
+from .engine._core._types import Alignment, FrequencyInit, Objective, Scaling, Transition
 
-__all__ = ["Alignment", "Objective", "Scaling", "Transition"]
+__all__ = ["Alignment", "FrequencyInit", "Objective", "Scaling", "Transition"]

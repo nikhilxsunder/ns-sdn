@@ -1,5 +1,5 @@
 .. meta::
-   :description: What NS-SDN does that a reader of the papers may not expect: the trend head absorbing the series, the weekly-fill frequency artifact, permutation identifiability, criteria caveats, short-schedule behaviour, and what reproduces across machines.
+   :description: What NS-SDN does that a reader of the papers may not expect: the trend head absorbing the series and the penalties, initialization and schedule that stop it, the weekly-fill frequency artifact, permutation identifiability, criteria caveats, short-schedule behaviour, and what reproduces across machines.
 
 Nuances
 =======
@@ -11,32 +11,73 @@ about it.
 The trend head absorbs the series
 ---------------------------------
 
-A GRU state with a linear trend head can represent the current level of
-the series almost perfectly, and under the filtered alignment the
-training target *is* the current observation. The cheapest way for the
-network to lower the loss early in training is therefore to route the
-series through :math:`B_t` and leave the sinusoids small, and on short
-schedules that is what it does: ``trend`` tracks the series, the
-amplitudes are modest, and the frequencies settle wherever the
-initialization and the penalties leave them rather than at the
-oscillations in the data. The quickstart shows it on a series with two
-known sinusoids.
+Four of the five heads are linear reads of a state that has seen the
+observation the emission is scored against. Under the filtered
+alignment the transition at :math:`t` consumes :math:`y_t` and the
+target is :math:`y_t`; under the predicted alignment it consumes
+:math:`y_{t-1}` and the cheapest emission is :math:`y_{t-1}`. Either
+way the trend head :math:`B_t = W_B h_t + b_B` can carry the series by
+itself, and so can the gated amplitudes (modulating a sinusoid point by
+point), the phase offsets (steering :math:`\sin(\theta + \phi_t)` to
+any value in :math:`[-A, A]`) and, through the cumulative phase, the
+frequencies. The sinusoids are the one part of the emission that cannot
+reproduce an arbitrary series, so they are also the part the optimizer
+reaches for last.
 
-Under the predicted alignment the same mechanism becomes persistence:
-the trend head reproduces :math:`y_{t-1}` and the one-step error is the
-one-step change. On a synthetic chirp the package's own tests found
-essentially none of the oscillatory variance in the components under
-that alignment, and the ``trend`` penalty does not change the outcome
-on its own.
+What stops that is the drift penalties, and only if they bind. A head
+that carries a sinusoid of amplitude :math:`a` and frequency
+:math:`\omega` radians per step pays :math:`\lambda a^2 (1 - \cos\omega)
+\approx \lambda a^2 \omega^2 / 2` of penalty per row against the
+:math:`a^2 / 2` of prediction loss it saves, so it is a cheaper carrier
+than the components whenever :math:`\omega < \lambda^{-1/2}`. The
+published weights (:math:`\lambda_A = 2 \times 10^{-4}`,
+:math:`\lambda_\omega = 8 \times 10^{-4}`, nothing on the trend or the
+offsets) put that cutoff near 70 radians per step, far above the
+Nyquist rate, so nothing binds: on the published DGS10 run the trend
+head is the scaled series
+with its daily noise, and the paper's amplitude paths rise together
+exactly where the level is at its 2020 extreme, because they are reads
+of the same state rather than spectral amplitudes. The gallery's
+:doc:`synthetic example <../auto_examples/plot_01_synthetic_decomposition>`
+shows the same thing on a series whose decomposition is known, and
+then shows what it takes to get the planted decomposition back:
 
-The published schedule is long (three thousand steps) and penalized
-precisely so that the amplitude and frequency paths become smooth,
-readable objects on a series with slow spectral structure; on the
-DGS10 run the components do carry structure, which is what the
-IEEE-ORSS figures show. Read any fit's ``power_share`` and
-``oscillation`` against ``trend`` before reading its components, and
-treat the frequency paths of a short exploratory fit as initialization
-plus drift, not as a spectrum.
+1. **Penalties that bind.**
+   :meth:`~ns_sdn.spectral_decomposition.Penalties.from_cutoff` sets
+   the trend, amplitude and offset weights to :math:`\omega_c^{-2}`, so
+   that none of those heads can carry a movement faster than
+   :math:`\omega_c` more cheaply than the sinusoids. The offset weight
+   is a new term (``offset``); without it the offsets absorb frequency
+   corrections the ``frequency`` path does not show. The frequency
+   weight is a smoothness prior of its own, and the fits are
+   insensitive to it over two orders of magnitude.
+2. **A starting point near the data.** The loss is periodic in each
+   frequency with basins about one cycle per sample wide, and torch's
+   initialization starts every component near 0.69 radians per unit
+   time. ``frequency_init="periodogram"`` starts them at the
+   :math:`K` largest periodogram peaks instead (ignoring peaks slower
+   than two cycles per sample, which are leakage from the trend and
+   seed a component that reproduces the trend as a quarter-sine), with
+   the head's weight at zero so each component begins at a constant
+   frequency.
+3. **Soft, then stiff.** At initialization the heads are random reads
+   of the state, and a stiff penalty applied from the first step drives
+   a component to silence before it has locked onto anything. The
+   example runs a stage that pins the trend alone before the cutoff
+   stage, at learning rates of :math:`2 \times 10^{-3}` and
+   :math:`10^{-3}`; at :math:`5 \times 10^{-3}` the phase-integrated
+   loss is sharp enough that a locked component can be thrown out of
+   its basin.
+
+Two things follow. A forecaster and a decomposition are different fits
+of the same network: with its heads unconstrained the trend head is a
+nonlinear autoregression of the state and forecasts better than the
+constrained fit on the synthetic series, so the published forecasting
+results and a reading of the paths as a spectrum do not come from the
+same weights. And a fit's components mean something only after the
+accounting has been done: ``power_share``, the variance of
+``oscillation`` against ``trend``, and a period shorter than the
+sample, before any path is read.
 
 The weekly-fill artifact
 ------------------------
@@ -108,12 +149,14 @@ decisions that matter.
 Short schedules are exploratory
 -------------------------------
 
-Every example in this documentation fits in seconds with a one-stage
+Most examples in this documentation fit in seconds with a one-stage
 schedule of tens of steps. That is enough to exercise the API and to
 see the shapes and identities, and not enough for the components to
-mean anything. Fits reported in a paper should use the published
-schedule or a documented alternative, with ``seed`` set and a seed
-sweep for any claim about a particular component.
+mean anything; the synthetic gallery example, which is meant to be read
+as a decomposition, runs the two-stage cutoff schedule described above.
+Fits reported in a paper should use the published schedule or a
+documented alternative, with ``seed`` set and a seed sweep for any
+claim about a particular component.
 
 What reproduces across machines
 -------------------------------

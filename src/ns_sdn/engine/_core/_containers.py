@@ -47,7 +47,7 @@ import numpy as np
 import numpy.typing as npt
 
 from ...exceptions import SpecificationError
-from ._defaults import _TINY
+from ._defaults import _CUTOFF_FREQUENCY_DRIFT, _TINY
 from ._validators import _validate_nonnegative, _validate_positive_int
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -85,15 +85,25 @@ class _Penalties:
        \qquad
        \mathcal{P}_{\mathrm{spec}} = \frac{1}{F}\sum_{f}
        \Bigl(|\mathcal{F}\hat y|_f^2 - |\mathcal{F}y|_f^2\Bigr)^2,
+       \qquad
+       \mathcal{P}_\phi = \frac{1}{(r-1)K}\sum_{t,k} (\phi_{t,k} - \phi_{t-1,k})^2,
 
     and the total loss is the prediction term plus
     :math:`\lambda_A \mathcal{P}_A + \lambda_\omega \mathcal{P}_\omega
     + \lambda_\theta \mathcal{P}_\theta + \lambda_B \mathcal{P}_B
     + \lambda_{\mathrm{sp}} \mathcal{P}_{\mathrm{sp}}
-    + \lambda_{\mathrm{spec}} \mathcal{P}_{\mathrm{spec}}`. The first two
-    are the TVP-VAR intuition that spectral parameters move slowly and are
-    the only ones the published run used; the defaults are its stage-A
-    weights.
+    + \lambda_{\mathrm{spec}} \mathcal{P}_{\mathrm{spec}}
+    + \lambda_\phi \mathcal{P}_\phi`. The first two are the TVP-VAR
+    intuition that spectral parameters move slowly and are the only ones
+    the published run used; the defaults are its stage-A weights.
+
+    Four of the heads are linear reads of a state that has seen the
+    current (or previous) observation, so each of the trend, the gated
+    amplitude, the phase offset and, through the cumulative phase, the
+    frequency can reproduce the series on its own and leave the sinusoids
+    nothing to do. The drift penalties are what stop that, and only if
+    they are large enough to bind: :meth:`from_cutoff` sets them from the
+    slowest movement each head is allowed to carry.
 
     Attributes:
         amplitude: :math:`\lambda_A`, on the squared first differences of
@@ -112,6 +122,10 @@ class _Penalties:
         spectrum: :math:`\lambda_{\mathrm{spec}}`, on the mean squared
             difference between the rFFT power spectra of the target and the
             prediction over :math:`F` frequency bins.
+        offset: :math:`\lambda_\phi`, on the squared first differences of
+            the phase offsets, which keeps the offset head from steering
+            each sinusoid point by point; a drifting offset is a frequency
+            correction the ``frequency`` path does not show.
 
     Raises:
         SpecificationError: If any weight is negative, non-finite or not a
@@ -123,6 +137,8 @@ class _Penalties:
         0.0
         >>> Penalties()  # doctest: +ELLIPSIS
         Penalties(amplitude=0.0002, frequency=0.0008, phase_curvature=0.0, trend=0.0, ...)
+        >>> Penalties().offset
+        0.0
         >>> Penalties(trend=-1.0)
         Traceback (most recent call last):
             ...
@@ -135,10 +151,91 @@ class _Penalties:
     trend: float = 0.0
     sparsity: float = 0.0
     spectrum: float = 0.0
+    offset: float = 0.0
 
     def __post_init__(self) -> None:
-        for name in ("amplitude", "frequency", "phase_curvature", "trend", "sparsity", "spectrum"):
+        for name in (
+            "amplitude",
+            "frequency",
+            "phase_curvature",
+            "trend",
+            "sparsity",
+            "spectrum",
+            "offset",
+        ):
             object.__setattr__(self, name, _validate_nonnegative(getattr(self, name), name))
+
+    @classmethod
+    def from_cutoff(
+        cls, cutoff: float, *, frequency: float = _CUTOFF_FREQUENCY_DRIFT
+    ) -> _Penalties:
+        r"""Drift weights that keep every head slower than ``cutoff``.
+
+        A head that carries a sinusoid of amplitude :math:`a` and
+        frequency :math:`\omega` radians per step pays, through its drift
+        penalty, :math:`\lambda\, a^2 (1 - \cos\omega) \approx
+        \lambda a^2 \omega^2 / 2` per row, against the :math:`a^2 / 2` of
+        prediction loss it saves by carrying it. The head is therefore a
+        cheaper carrier than the components exactly when
+        :math:`\omega < \lambda^{-1/2}`. Setting
+
+        .. math::
+
+           \lambda_B = \lambda_A = \lambda_\phi = \omega_c^{-2}
+
+        leaves the trend, the gated amplitudes and the phase offsets able
+        to carry only movements slower than :math:`\omega_c`, and pushes
+        everything faster into the sinusoids, where the frequency paths
+        can be read. In time units the cutoff is a period of
+        :math:`2\pi / \omega_c`: ``cutoff=0.05`` on a daily series says
+        the heads may move on scales of about 126 days and longer.
+
+        The frequency head keeps its own weight, because it enters the
+        emission through the cumulative phase and a sine and cannot carry
+        the series by itself; ``frequency`` is a smoothness prior on the
+        frequency paths rather than a cutoff, and the default is the
+        middle of the range the fits are insensitive to.
+
+        The weights are in the units of the scaled series and of the time
+        grid, so the same cutoff means the same thing across series of
+        different levels. A stiff record is the one to finish with, not
+        to start from: at initialization the heads are random reads of
+        the state, and a fit that starts stiff can lose a component before
+        it locks onto anything. The gallery's synthetic example runs a
+        soft stage (a large ``trend`` weight, small ``amplitude`` and
+        ``offset`` weights) before a stiff one.
+
+        Args:
+            cutoff: :math:`\omega_c` in radians per unit time, strictly
+                positive and finite.
+            frequency: :math:`\lambda_\omega`, non-negative.
+
+        Returns:
+            The record with ``trend``, ``amplitude`` and ``offset`` equal
+            to ``cutoff ** -2``, ``frequency`` as given and the other
+            weights zero.
+
+        Raises:
+            SpecificationError: If ``cutoff`` is not a strictly positive
+                finite number or ``frequency`` is negative.
+
+        Example:
+            >>> from ns_sdn.spectral_decomposition import Penalties
+            >>> stiff = Penalties.from_cutoff(0.05)
+            >>> stiff.trend, stiff.amplitude, stiff.offset, stiff.frequency
+            (400.0, 400.0, 400.0, 10.0)
+            >>> stiff.phase_curvature, stiff.sparsity, stiff.spectrum
+            (0.0, 0.0, 0.0)
+            >>> Penalties.from_cutoff(0.0)
+            Traceback (most recent call last):
+                ...
+            ns_sdn.exceptions.SpecificationError: cutoff must be strictly positive; got 0.
+        """
+        omega_c = _validate_nonnegative(cutoff, "cutoff")
+        if omega_c == 0.0:
+            raise SpecificationError("cutoff must be strictly positive; got 0.")
+        weight = (1.0 / omega_c) ** 2
+        return cls(amplitude=weight, frequency=frequency, trend=weight, offset=weight)
 
 
 @dataclass(frozen=True, slots=True)

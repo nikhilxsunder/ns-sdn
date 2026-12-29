@@ -11,6 +11,49 @@ a public surface is listed under _Changed_.
 
 ## [Unreleased]
 
+### Added
+
+- `Penalties.offset`, a drift penalty on the phase-offset paths (squared
+  first differences, like `amplitude` and `frequency`), off by default. The
+  offset head is a linear read of the state and without it can steer each
+  sinusoid point by point; a drifting offset is a frequency correction the
+  `frequency` path does not show.
+- `Penalties.from_cutoff(cutoff, frequency=10.0)`, which sets the trend,
+  amplitude and offset weights to `cutoff ** -2` so that none of those
+  heads can carry a movement faster than `cutoff` radians per unit time more
+  cheaply than the sinusoids can. The derivation is in the docstring and on
+  the nuances page.
+- `NSSDN(frequency_init=...)`: `"default"` (torch's initialization, the
+  published run), `"periodogram"` (start the components at the `k` largest
+  periodogram peaks of the series, ignoring peaks slower than two cycles per
+  sample) or an explicit array of `k` frequencies. The frequency head's
+  weight starts at zero and its bias at the chosen frequencies.
+  `NSSDN.frequency_init` returns the choice and `NSSDN.initial_frequencies`
+  the resolved frequencies. `ns_sdn.typing.FrequencyInit` names the
+  choices.
+- A functional test that a planted two-sinusoid decomposition is recovered
+  under a cutoff schedule from a periodogram start, and not under the
+  published weights.
+
+### Changed
+
+- The synthetic gallery example now fits the series twice, under the
+  published weights (the trend head reproduces the series) and under a
+  soft-then-stiff cutoff schedule from a periodogram start (the planted
+  trend, the fixed sinusoid and most of the chirp come back), and reads the
+  predicted alignment as a forecaster-versus-decomposition trade-off.
+- The nuances page's first entry now derives why the trend head absorbs the
+  series under the published weights, notes that it does so on the published
+  DGS10 run, and gives the penalties, initialization and schedule that stop
+  it. The model, decomposition and quickstart pages point there.
+- Static type checking moves from mypy to [ty](https://docs.astral.sh/ty/):
+  the `lint` dependency group, the pre-commit hook, the `analyze` and
+  `reports` workflows and the contributor docs now run `ty check`,
+  configured under `[tool.ty]` in `pyproject.toml`.
+
+Nothing changes in the output of the default configuration: the new penalty
+is zero and the new initialization is `"default"` unless asked for.
+
 ## [1.0.0] - 2026-10-14
 
 First stable release. The API of 1.0.0a1 is frozen as the 1.x contract: the

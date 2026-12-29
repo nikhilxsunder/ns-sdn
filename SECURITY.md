@@ -165,7 +165,7 @@ after producing them.
 
 ## Security Measures
 
-- Strict typing checked by `mypy`; lint by `ruff` (`E`, `F`, `W`, `I`, `B`,
+- Strict typing checked by `ty`; lint by `ruff` (`E`, `F`, `W`, `I`, `B`,
   `UP`, `SIM`, `RUF`, `ANN`, `D`) and Bandit; no bare `except`.
 - Defensive validation with specific exception classes at every public
   boundary.

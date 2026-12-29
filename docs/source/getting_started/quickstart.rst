@@ -119,10 +119,12 @@ observation from the state one step earlier; under the default
 note says why. The component rows show the state concentrating power in
 one component (share 0.945) at a mean frequency of 0.48 rather than
 recovering the 0.12-to-0.19 chirp and the 0.55 oscillation separately:
-with this little training the trend head has absorbed most of the slow
-movement, a behaviour the :doc:`nuances page <../user_guide/nuances>`
-discusses and the published schedule is designed around. The last note
-is the identifiability caveat: without ``ordered_frequency=True`` the
+the trend head has absorbed most of the slow movement, which it does
+under the published penalty weights at any schedule length; the
+:doc:`nuances page <../user_guide/nuances>` explains why and the
+:doc:`synthetic example <../auto_examples/plot_01_synthetic_decomposition>`
+shows the penalties and initialization that stop it. The last note is
+the identifiability caveat: without ``ordered_frequency=True`` the
 component indices are arbitrary.
 
 Read the decomposition

@@ -37,7 +37,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-__all__ = ["Alignment", "Objective", "Scaling", "Transition"]
+__all__ = ["Alignment", "FrequencyInit", "Objective", "Scaling", "Transition"]
 
 type Alignment = Literal["filtered", "predicted"]
 r"""What the emission at step :math:`t` conditions on, and therefore what it is.
@@ -131,4 +131,25 @@ the original scale unless asked for in training units; the penalty
 weights and the Huber threshold are then interpretable across series.
 ``"none"`` trains on the raw series, which is the right choice only when
 the series is already of unit order.
+"""
+
+type FrequencyInit = Literal["default", "periodogram"]
+r"""Where the frequency head starts, when not given explicitly.
+
+``"default"`` is the published run: torch's initialization of the head,
+which under ``positive_frequency`` puts every component near
+:math:`\operatorname{softplus}(0) \approx 0.69` radians per unit time
+regardless of the data. A component started far from an oscillation
+rarely travels to it, because the loss is periodic in the frequency
+with basins about one cycle per sample wide.
+
+``"periodogram"`` reads the :math:`K` largest peaks of the periodogram
+of the linearly detrended, Hann-windowed series, in radians per unit
+time, ignoring peaks slower than two cycles per sample (leakage from
+the trend and the edges), and starts the components there, in
+ascending order; slots the periodogram cannot fill are spread
+log-uniformly over the band. The head's weight starts at zero and its
+bias at those frequencies, so every component begins at a constant
+frequency and acquires state dependence through training. An explicit
+array of :math:`K` frequencies is applied the same way.
 """

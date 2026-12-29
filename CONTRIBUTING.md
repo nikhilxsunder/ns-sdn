@@ -166,7 +166,7 @@ so that a workflow written against one library reads the other.
 - [PEP 8](https://peps.python.org/pep-0008/) through `ruff format` and
   `ruff check` with the rule set in `pyproject.toml`.
 - Complete type hints on every public parameter and return value, checked
-  by `mypy`. Array annotations are written inline as
+  by `ty`. Array annotations are written inline as
   `npt.NDArray[np.float64]`; there are no module-level array aliases.
   Categorical options are PEP 695 aliases over `Literal` in `ns_sdn.typing`
   and are validated at runtime against the same alias.
@@ -187,7 +187,7 @@ so that a workflow written against one library reads the other.
 ```bash
 uv run ruff check src/ns_sdn tests examples
 uv run ruff format --check src/ns_sdn tests examples
-uv run mypy
+uv run ty check
 uv run bandit -r src/ns_sdn       # advisory
 uv run pip-audit                  # advisory
 ```

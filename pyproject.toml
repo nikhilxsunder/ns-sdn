@@ -39,7 +39,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "numpy>=1.26",
+    "cultivars-engine==0.0.3",
     "torch>=2.2",
 ]
 
@@ -71,7 +71,7 @@ test = [
 ]
 lint = [
     "ruff",
-    "mypy",
+    "ty>=1.0",
     "bandit",
     "pip-audit",
     { include-group = "types" },
@@ -161,10 +161,11 @@ exclude = [
 
 # ── tool configs ─────────────────────────────────────────────────────────────
 
-[tool.mypy]
-files = "src/ns_sdn"
-python_version = "3.12"
-ignore_missing_imports = true
+[tool.ty.src]
+include = ["src/ns_sdn"]
+
+[tool.ty.environment]
+python-version = "3.12"
 
 [tool.ruff]
 line-length = 100

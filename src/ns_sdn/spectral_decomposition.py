@@ -979,13 +979,24 @@ class NSSDN(_SpectralDecompositionModel[NSSDNResult]):
             Seeding is scoped to construction and leaves torch's global
             generator untouched.
         device: Torch device string, ``"cpu"`` by default.
+        frequency_init: Where the components start. ``"default"`` is
+            torch's initialization of the frequency head, the published
+            run, which puts every component near 0.69 radians per unit
+            time whatever the data. ``"periodogram"`` starts them at the
+            :math:`K` largest peaks of the series' periodogram (see
+            :data:`~ns_sdn.typing.FrequencyInit`), and an array of
+            :math:`K` frequencies in radians per unit time starts them
+            there. Either way the head's weight starts at zero and its
+            bias at those frequencies; ``initial_frequencies`` shows the
+            resolved values.
 
     Raises:
         SpecificationError: If any option is outside its admissible set:
             an unknown alignment, transition, objective or scaling, a
             non-positive ``k``, ``state_dim`` or ``delta``, a malformed
-            schedule or penalties record, a non-integer seed, or a time
-            grid that is not strictly increasing.
+            schedule or penalties record, a non-integer seed, a time
+            grid that is not strictly increasing, or a ``frequency_init``
+            the frequency head cannot start from.
         DimensionError: If the data are mis-shaped or misaligned: a
             multi-dimensional series, fewer than three observations, or
             covariates or a grid whose length differs from the series.
@@ -993,6 +1004,18 @@ class NSSDN(_SpectralDecompositionModel[NSSDNResult]):
             :meth:`fit`) training diverges.
 
     Note:
+        The published defaults fit a forecaster, not a decomposition.
+        Four of the heads are linear reads of a state that has seen the
+        observation the emission is scored against, so under the
+        published penalty weights the trend head reproduces the series
+        and the components carry little; the
+        :doc:`nuances </user_guide/nuances>` page shows it on the
+        published run. A fit meant to be read as a decomposition needs
+        drift penalties that bind (:meth:`Penalties.from_cutoff`) and a
+        frequency initialization near the oscillations in the data
+        (``frequency_init="periodogram"``); the gallery's synthetic
+        example is the template.
+
         Training is one full-sequence gradient per step through the whole
         sample, so cost scales with :math:`n` times the schedule length;
         the published run is 3,000 steps over 9,186 daily observations.

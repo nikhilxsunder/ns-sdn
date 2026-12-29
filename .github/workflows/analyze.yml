@@ -36,8 +36,8 @@ jobs:
       - name: Ruff (format)
         run: uv run ruff format --check src/ns_sdn tests examples
 
-      - name: Mypy
-        run: uv run mypy
+      - name: ty
+        run: uv run ty check
 
       # Security scans are advisory: findings surface in the log without
       # blocking a merge on a torch advisory nobody here can fix.

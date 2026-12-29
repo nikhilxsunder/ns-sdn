@@ -19,7 +19,7 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-"""Behavioral tests: the two alignments, the published configuration, pickling, the flags."""
+"""Behavioral tests: the alignments, the published configuration, pickling, the flags, recovery."""
 
 from __future__ import annotations
 
@@ -28,11 +28,12 @@ import pickle
 import numpy as np
 import pytest
 
-from ns_sdn.exceptions import DimensionError, SpecificationError
+from ns_sdn.exceptions import DimensionError, NumericalError, SpecificationError
 from ns_sdn.spectral_decomposition import NSSDN, NSSDNResult, Penalties, Stage
 from ns_sdn.spectral_state import SpectralState, _wasserstein_1d
 
 SHORT = (Stage(1e-2, 40),)
+ONE_STEP = (Stage(1e-9, 1),)
 
 
 def chirp(n: int = 400, seed: int = 0) -> np.ndarray:
@@ -186,6 +187,7 @@ def test_penalties_and_objectives_are_wired() -> None:
         trend=1e-4,
         sparsity=1e-3,
         spectrum=1e-4,
+        offset=1e-4,
     )
     res = NSSDN(
         chirp(120), k=2, state_dim=8, objective="huber", penalties=weights, schedule=SHORT, seed=0
@@ -198,7 +200,119 @@ def test_penalties_and_objectives_are_wired() -> None:
         "trend",
         "sparsity",
         "spectrum",
+        "offset",
     }
+
+
+def test_penalties_from_cutoff() -> None:
+    stiff = Penalties.from_cutoff(0.05)
+    assert (stiff.trend, stiff.amplitude, stiff.offset) == (400.0, 400.0, 400.0)
+    assert stiff.frequency == 10.0
+    assert (stiff.phase_curvature, stiff.sparsity, stiff.spectrum) == (0.0, 0.0, 0.0)
+    assert Penalties.from_cutoff(0.5, frequency=2.0).frequency == 2.0
+    assert Penalties().offset == 0.0
+    for bad in (0.0, -0.1, float("inf"), float("nan")):
+        with pytest.raises(SpecificationError):
+            Penalties.from_cutoff(bad)
+    with pytest.raises(SpecificationError):
+        Penalties(offset=-1.0)
+
+
+def test_frequency_init_explicit_sets_constant_starting_frequencies() -> None:
+    y = chirp(120)
+    start = np.array([0.05, 0.4, 1.3])
+    model = NSSDN(y, k=3, state_dim=8, frequency_init=start, schedule=ONE_STEP, seed=0)
+    assert np.allclose(model.initial_frequencies, start)
+    assert model.frequency_init is not model.initial_frequencies
+    res = model.fit()
+    assert np.allclose(res.frequency, start[None, :], atol=1e-5)
+    assert res.n_params == NSSDN(y, k=3, state_dim=8, seed=0)._build_network().n_parameters
+    linear = NSSDN(
+        y,
+        k=3,
+        state_dim=8,
+        positive_frequency=False,
+        frequency_init=start,
+        schedule=ONE_STEP,
+        seed=0,
+    ).fit()
+    assert np.allclose(linear.frequency, start[None, :], atol=1e-5)
+    ordered = NSSDN(
+        y, k=3, state_dim=8, ordered_frequency=True, frequency_init=start, schedule=ONE_STEP, seed=0
+    ).fit()
+    assert np.allclose(ordered.frequency, start[None, :], atol=1e-5)
+
+
+def test_frequency_init_periodogram_finds_planted_sinusoids() -> None:
+    t = np.arange(400.0)
+    y = 0.01 * t + np.sin(0.3 * t) + 0.5 * np.sin(1.1 * t)
+    model = NSSDN(y, k=2, state_dim=8, frequency_init="periodogram", schedule=ONE_STEP, seed=0)
+    assert np.allclose(model.initial_frequencies, [0.3, 1.1], atol=0.02)
+    assert model.frequency_init == "periodogram"
+    assert NSSDN(y, k=2, state_dim=8, seed=0).initial_frequencies is None
+    assert NSSDN(y, k=2, state_dim=8, frequency_init="default", seed=0).initial_frequencies is None
+    many = NSSDN(y, k=6, state_dim=8, frequency_init="periodogram", seed=0).initial_frequencies
+    assert many.shape == (6,) and np.all(np.diff(many) > 0.0) and many.max() < np.pi
+    res = model.fit()
+    assert np.allclose(res.frequency, model.initial_frequencies[None, :], atol=1e-5)
+
+
+def test_frequency_init_default_leaves_the_published_fit_unchanged() -> None:
+    y = chirp(120)
+    base = NSSDN(y, k=2, state_dim=8, schedule=SHORT, seed=0).fit()
+    same = NSSDN(y, k=2, state_dim=8, schedule=SHORT, seed=0, frequency_init="default").fit()
+    other = NSSDN(y, k=2, state_dim=8, schedule=SHORT, seed=0, frequency_init="periodogram").fit()
+    assert np.array_equal(base.emission, same.emission)
+    assert not np.allclose(base.frequency, other.frequency)
+
+
+def test_frequency_init_errors() -> None:
+    y = chirp(60)
+    with pytest.raises(SpecificationError):
+        NSSDN(y, k=2, frequency_init="welch")
+    with pytest.raises(DimensionError):
+        NSSDN(y, k=2, frequency_init=[0.1, 0.2, 0.3])
+    with pytest.raises(DimensionError):
+        NSSDN(y, k=2, frequency_init=[[0.1, 0.2]])
+    with pytest.raises(SpecificationError):
+        NSSDN(y, k=2, frequency_init=[0.1, -0.2])
+    with pytest.raises(NumericalError):
+        NSSDN(y, k=2, frequency_init=[0.1, np.nan])
+    with pytest.raises(SpecificationError):
+        NSSDN(y, k=2, frequency_init=[0.1, 1e-5])
+    with pytest.raises(SpecificationError):
+        NSSDN(y, k=2, ordered_frequency=True, frequency_init=[0.4, 0.2])
+    with pytest.raises(SpecificationError):
+        NSSDN(y, k=2, ordered_frequency=True, frequency_init=[0.2, 4.0])
+
+
+def test_slow_heads_recover_a_planted_decomposition() -> None:
+    """The gallery's claim in miniature: binding penalties plus a periodogram start.
+
+    Under the published penalties the trend head reproduces the series and
+    the components carry nothing; under a soft-then-stiff cutoff schedule
+    from the periodogram peaks they carry the planted oscillation at its
+    planted frequencies.
+    """
+    rng = np.random.default_rng(3)
+    n = 300
+    t = np.arange(n, dtype=np.float64)
+    level = 0.003 * t + np.cumsum(0.01 * rng.standard_normal(n))
+    oscillation = 0.8 * np.sin(0.25 * t + 0.4) + 0.5 * np.sin(1.1 * t)
+    y = level + oscillation + 0.03 * rng.standard_normal(n)
+    schedule = (
+        Stage(5e-3, 150, Penalties(trend=100.0, amplitude=1.0, frequency=10.0, offset=10.0)),
+        Stage(2e-3, 150, Penalties.from_cutoff(0.05)),
+    )
+    res = NSSDN(y, k=2, state_dim=16, frequency_init="periodogram", schedule=schedule, seed=0).fit()
+    naive = NSSDN(y, k=2, state_dim=16, schedule=(Stage(5e-3, 150),), seed=0).fit()
+    share = np.var(res.oscillation) / np.var(oscillation)
+    assert 0.7 < share < 1.3
+    assert np.var(naive.oscillation) / np.var(oscillation) < 0.05
+    assert np.corrcoef(res.oscillation, oscillation)[0, 1] > 0.9
+    assert np.corrcoef(res.trend, level)[0, 1] > 0.9
+    found = np.sort(res.frequency.mean(axis=0))
+    assert np.allclose(found, [0.25, 1.1], rtol=0.05)
 
 
 def test_specification_errors() -> None:

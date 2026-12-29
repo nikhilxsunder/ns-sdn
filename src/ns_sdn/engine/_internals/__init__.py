@@ -28,6 +28,8 @@ Read in dependency order:
 * ``_modules`` -- the ``nn.Module``: transition, heads, synthesis, the
   teacher-forced and recursive passes.
 * ``_objectives`` -- the criterion: prediction loss plus penalties.
+* ``_initializers`` -- periodogram starting frequencies and how they
+  are written into the frequency head.
 * ``_trainers`` -- the staged Adam loop and the history record.
 * ``_predictors`` -- the trained network behind a numpy interface, the
   alignment's input layout, pickling.
@@ -38,16 +40,27 @@ Read in dependency order:
 
 Example:
     >>> from ns_sdn.engine import _internals
-    >>> _internals.__all__
-    ['_fits', '_mixins', '_models', '_modules', '_objectives', '_predictors', '_trainers']
+    >>> _internals.__all__  # doctest: +NORMALIZE_WHITESPACE
+    ['_fits', '_initializers', '_mixins', '_models', '_modules', '_objectives',
+     '_predictors', '_trainers']
 """
 
 from __future__ import annotations
 
-from . import _fits, _mixins, _models, _modules, _objectives, _predictors, _trainers
+from . import (
+    _fits,
+    _initializers,
+    _mixins,
+    _models,
+    _modules,
+    _objectives,
+    _predictors,
+    _trainers,
+)
 
 __all__ = [
     "_fits",
+    "_initializers",
     "_mixins",
     "_models",
     "_modules",

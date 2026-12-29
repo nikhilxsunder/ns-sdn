@@ -46,7 +46,7 @@
 uv run pytest                                  # doctests + behavioural tests, with coverage
 uv run ruff check src/ns_sdn tests examples
 uv run ruff format --check src/ns_sdn tests examples
-uv run mypy
+uv run ty check
 DOCS_PLOT_GALLERY=0 uv run make -C docs html   # if the docs changed
 ```
 

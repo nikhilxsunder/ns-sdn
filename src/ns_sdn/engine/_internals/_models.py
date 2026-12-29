@@ -56,6 +56,7 @@ import torch
 from ...exceptions import SpecificationError
 from .._core._containers import _MinMaxScale, _Penalties, _Stage
 from .._core._defaults import (
+    _FREQUENCY_FLOOR,
     _FREQUENCY_MIN,
     _HISTORY_EVERY,
     _HUBER_DELTA,
@@ -65,16 +66,18 @@ from .._core._defaults import (
     _STAGE_B,
     _TINY,
 )
-from .._core._types import Alignment, Objective, Scaling, Transition
+from .._core._types import Alignment, FrequencyInit, Objective, Scaling, Transition
 from .._core._validators import (
     _validate_choice,
     _validate_endog,
     _validate_exog,
+    _validate_frequencies,
     _validate_nonnegative,
     _validate_positive_int,
     _validate_time,
 )
 from ._fits import _SpectralFit
+from ._initializers import _apply_frequency_init, _periodogram_frequencies
 from ._modules import _SpectralNetwork
 from ._predictors import _SpectralPredictor
 from ._trainers import _train
@@ -170,12 +173,19 @@ class _SpectralDecompositionModel[R](_BaseModel[R]):
         seed: Seed for parameter initialization; ``None`` leaves torch's
             global generator untouched and the fit unreproducible.
         device: Torch device string.
+        frequency_init: ``"default"`` (torch's initialization of the
+            frequency head, the published run), ``"periodogram"`` (start
+            the components at the :math:`K` largest periodogram peaks of
+            the series), or an array of :math:`K` frequencies in radians
+            per unit time.
 
     Raises:
         SpecificationError: If any option is outside its admissible set,
             ``delta`` is zero, the schedule is empty or holds something
-            other than ``Stage`` records, ``penalties`` is not a record, or
-            ``seed`` is not an integer.
+            other than ``Stage`` records, ``penalties`` is not a record,
+            ``seed`` is not an integer, or an explicit ``frequency_init``
+            is not :math:`K` strictly positive finite numbers admissible
+            under the frequency head's parameterization.
         DimensionError: If the data are mis-shaped or misaligned.
         NumericalError: If the data contain non-finite values.
     """
@@ -186,6 +196,7 @@ class _SpectralDecompositionModel[R](_BaseModel[R]):
         "_device",
         "_exog",
         "_frequency_band",
+        "_frequency_init",
         "_gating",
         "_k",
         "_objective",
@@ -220,6 +231,7 @@ class _SpectralDecompositionModel[R](_BaseModel[R]):
         scaling: str = "minmax",
         seed: int | None = None,
         device: str = "cpu",
+        frequency_init: str | npt.ArrayLike = "default",
     ) -> None:
         super().__init__(endog)
         n = self.nobs_total
@@ -249,6 +261,13 @@ class _SpectralDecompositionModel[R](_BaseModel[R]):
         self._device = str(device)
         nyquist = math.pi / float(np.median(np.diff(self._time)))
         self._frequency_band = (_FREQUENCY_MIN, nyquist)
+        self._frequency_init: str | npt.NDArray[np.float64]
+        if isinstance(frequency_init, str):
+            self._frequency_init = _validate_choice(frequency_init, FrequencyInit, "frequency_init")
+        else:
+            self._frequency_init = self._check_frequencies(
+                _validate_frequencies(frequency_init, self._k, "frequency_init")
+            )
 
     @property
     def exog(self) -> npt.NDArray[np.float64] | None:
@@ -330,6 +349,72 @@ class _SpectralDecompositionModel[R](_BaseModel[R]):
         r"""Number of covariate columns :math:`p`; zero without covariates."""
         return 0 if self._exog is None else int(self._exog.shape[1])
 
+    @property
+    def frequency_init(self) -> str | npt.NDArray[np.float64]:
+        """The frequency initialization as given: a choice name or a ``(k,)`` float64 copy."""
+        if isinstance(self._frequency_init, str):
+            return self._frequency_init
+        return self._frequency_init.copy()
+
+    @property
+    def initial_frequencies(self) -> npt.NDArray[np.float64] | None:
+        r"""``(k,)`` the frequencies the components start at, or ``None`` under ``"default"``.
+
+        Resolves ``"periodogram"`` against the sample, so the value is
+        what :meth:`fit` will write into the frequency head, in radians
+        per unit time.
+
+        Example:
+            >>> import numpy as np
+            >>> from ns_sdn.spectral_decomposition import NSSDN
+            >>> t = np.arange(300.0)
+            >>> y = np.sin(0.4 * t) + 0.3 * np.sin(1.2 * t)
+            >>> NSSDN(y, k=2, frequency_init="periodogram").initial_frequencies.round(1)
+            array([0.4, 1.2])
+            >>> NSSDN(y, k=2).initial_frequencies is None
+            True
+        """
+        if isinstance(self._frequency_init, np.ndarray):
+            return self._frequency_init.copy()
+        if self._frequency_init == "periodogram":
+            return self._check_frequencies(
+                _periodogram_frequencies(self._endog, self._time, self._k)
+            )
+        return None
+
+    def _check_frequencies(self, omega: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
+        """Refuse frequencies the head's parameterization cannot start from.
+
+        Args:
+            omega: ``(k,)`` candidate frequencies, strictly positive.
+
+        Returns:
+            ``omega`` unchanged.
+
+        Raises:
+            SpecificationError: Under the ordered head, if the values are
+                not strictly increasing and strictly inside the band;
+                under the positive head, if any is at or below the floor.
+        """
+        low, high = self._frequency_band
+        if self._ordered_frequency:
+            if np.any(np.diff(omega) <= 0.0):
+                raise SpecificationError(
+                    "ordered frequencies need a strictly increasing frequency_init; "
+                    f"got {omega.tolist()}."
+                )
+            if omega[0] <= low or omega[-1] >= high:
+                raise SpecificationError(
+                    "frequency_init must lie strictly inside the ordered band "
+                    f"({low}, {high:.6g}); got {omega.tolist()}."
+                )
+        elif self._positive_frequency and np.any(omega <= _FREQUENCY_FLOOR):
+            raise SpecificationError(
+                "frequency_init must exceed the frequency floor "
+                f"{_FREQUENCY_FLOOR} under positive_frequency; got {omega.tolist()}."
+            )
+        return omega
+
     # -- estimation -----------------------------------------------------------
 
     def _network_config(self) -> dict[str, Any]:
@@ -357,17 +442,23 @@ class _SpectralDecompositionModel[R](_BaseModel[R]):
 
         With a seed, construction runs inside ``torch.random.fork_rng`` so
         the global generator is restored afterwards; without one, torch's
-        current global state initializes the weights.
+        current global state initializes the weights. A ``frequency_init``
+        other than ``"default"`` then overwrites the frequency head:
+        weight zero, bias at the inverse link of the starting frequencies.
 
         Returns:
             The module, moved to the configured device.
         """
         config = self._network_config()
         if self._seed is None:
-            return _SpectralNetwork(**config).to(self._device)
-        with torch.random.fork_rng(devices=[]):
-            torch.manual_seed(self._seed)
             network = _SpectralNetwork(**config)
+        else:
+            with torch.random.fork_rng(devices=[]):
+                torch.manual_seed(self._seed)
+                network = _SpectralNetwork(**config)
+        start = self.initial_frequencies
+        if start is not None:
+            _apply_frequency_init(network, start)
         return network.to(self._device)
 
     def _fit_family(self) -> _SpectralFit:

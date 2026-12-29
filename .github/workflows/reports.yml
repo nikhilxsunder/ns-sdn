@@ -48,13 +48,14 @@ jobs:
             --output-format=concise \
             > "${REPORT_DIR}/ruff.txt" || true
 
-      - name: Mypy
+      # `[tool.ty.src] include` scopes a bare `ty check` to the package, and
+      # ty drops command-line paths outside it, so widen it to the tests here.
+      - name: ty
         run: |
-          uv run mypy "${NS_SDN_SRC}" "${NS_SDN_TESTS}" \
-            --no-pretty \
-            --show-column-numbers \
-            --show-error-codes \
-            > "${REPORT_DIR}/mypy.txt" || true
+          uv run ty check "${NS_SDN_SRC}" "${NS_SDN_TESTS}" \
+            --config "src.include=[\"${NS_SDN_SRC}\", \"${NS_SDN_TESTS}\"]" \
+            --output-format=concise \
+            > "${REPORT_DIR}/ty.txt" || true
 
       - name: Bandit
         run: |

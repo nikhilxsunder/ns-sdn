@@ -42,11 +42,13 @@ import math
 __all__ = [
     "_ACTIVE_WEIGHT",
     "_AMPLITUDE_FLOOR",
+    "_CUTOFF_FREQUENCY_DRIFT",
     "_FREQUENCY_FLOOR",
     "_FREQUENCY_MIN",
     "_HISTORY_EVERY",
     "_HUBER_DELTA",
     "_LOG_2PI",
+    "_PERIODOGRAM_MIN_CYCLES",
     "_SCHEMA_VERSION",
     "_SPECTRUM_NFFT",
     "_STAGE_A",
@@ -91,6 +93,28 @@ r""":math:`\omega_{\min}`, lower edge of the ordered-frequency band, in radians 
 Under ``ordered_frequency`` the frequencies are cumulative softmax gaps
 inside :math:`[\omega_{\min}, \pi / \operatorname{median}\Delta t]`; the
 upper edge is the Nyquist rate of the grid.
+"""
+
+_CUTOFF_FREQUENCY_DRIFT: float = 10.0
+r"""Frequency-drift weight :math:`\lambda_\omega` that ``Penalties.from_cutoff`` uses.
+
+The three level-like heads (trend, amplitude, phase offset) take
+:math:`\lambda = \omega_c^{-2}` from the cutoff, because each can carry a
+sinusoid of frequency :math:`\omega` more cheaply than the components
+exactly when :math:`\omega < \lambda^{-1/2}`. The frequency head cannot
+carry the series directly (it enters through the cumulative phase and a
+sine), so its weight is a smoothness prior with no cutoff reading; on
+the gallery's synthetic series the fit is insensitive to it from 1 to
+100, and 10 is the middle of that range.
+"""
+
+_PERIODOGRAM_MIN_CYCLES: int = 2
+"""Fewest cycles per sample a periodogram peak must complete to seed a component.
+
+A peak slower than this (one cycle across the whole sample) is spectral
+leakage from the trend and the sample edges, and a component seeded
+there reproduces the trend as a quarter-sine instead of finding an
+oscillation; ``frequency_init="periodogram"`` ignores that band.
 """
 
 _HUBER_DELTA: float = 1.0

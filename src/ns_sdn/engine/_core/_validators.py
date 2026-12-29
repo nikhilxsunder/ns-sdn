@@ -53,6 +53,7 @@ __all__ = [
     "_validate_choice",
     "_validate_endog",
     "_validate_exog",
+    "_validate_frequencies",
     "_validate_nonnegative",
     "_validate_positive_int",
     "_validate_time",
@@ -154,6 +155,56 @@ def _validate_exog(
     if not np.all(np.isfinite(x)):
         raise NumericalError(f"{name} contains non-finite values.")
     return x.copy()
+
+
+def _validate_frequencies(
+    values: npt.ArrayLike, k: int, name: str = "frequency_init"
+) -> npt.NDArray[np.float64]:
+    """Coerce a vector of ``k`` strictly positive finite frequencies.
+
+    The shape and sign checks every explicit frequency vector needs;
+    whether the values suit a particular head's parameterization (a band,
+    an ordering) is the model's check, since only it knows the head.
+
+    Args:
+        values: ``(k,)`` array-like of frequencies in radians per unit
+            time.
+        k: Required length.
+        name: Label for error messages.
+
+    Returns:
+        A ``(k,)`` float64 copy.
+
+    Raises:
+        DimensionError: If the input is not one-dimensional of length
+            ``k``.
+        NumericalError: If it contains ``nan`` or ``inf``.
+        SpecificationError: If any value is not strictly positive.
+
+    Example:
+        >>> _validate_frequencies([0.1, 0.3], 2)  # doctest: +ELLIPSIS
+        array([0.1, 0.3])
+        >>> _validate_frequencies([0.1, 0.3, 0.6], 2)
+        Traceback (most recent call last):
+            ...
+        ns_sdn.exceptions.DimensionError: frequency_init must have 2 entries, one per component; ...
+        >>> _validate_frequencies([0.1, -0.3], 2)
+        Traceback (most recent call last):
+            ...
+        ns_sdn.exceptions.SpecificationError: frequency_init must be strictly positive; got ...
+    """
+    omega = np.asarray(values, dtype=np.float64)
+    if omega.ndim != 1:
+        raise DimensionError(f"{name} must be one-dimensional; got shape {omega.shape}.")
+    if omega.shape[0] != k:
+        raise DimensionError(
+            f"{name} must have {k} entries, one per component; got {omega.shape[0]}."
+        )
+    if not np.all(np.isfinite(omega)):
+        raise NumericalError(f"{name} contains non-finite values.")
+    if np.any(omega <= 0.0):
+        raise SpecificationError(f"{name} must be strictly positive; got {omega.tolist()}.")
+    return omega.copy()
 
 
 def _validate_time(time: npt.ArrayLike | None, nobs: int) -> npt.NDArray[np.float64]:

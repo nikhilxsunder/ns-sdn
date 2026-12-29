@@ -29,15 +29,16 @@ The criterion is
    + \lambda_A \mathcal{P}_A + \lambda_\omega \mathcal{P}_\omega
    + \lambda_\theta \mathcal{P}_\theta + \lambda_B \mathcal{P}_B
    + \lambda_{\mathrm{sp}} \mathcal{P}_{\mathrm{sp}}
-   + \lambda_{\mathrm{spec}} \mathcal{P}_{\mathrm{spec}},
+   + \lambda_{\mathrm{spec}} \mathcal{P}_{\mathrm{spec}}
+   + \lambda_\phi \mathcal{P}_\phi,
 
 with the prediction term the mean squared or Huber loss on the scaled
 residual and the penalties the TVP-VAR intuition that spectral
 parameters should move slowly: squared first differences of the gated
 amplitude and of the instantaneous frequency (the two the published run
 used), optional second differences of the phase, first differences of
-the trend, a group penalty that drives whole components to silence, and
-a power-spectrum match. The terms are written out on
+the trend, a group penalty that drives whole components to silence, a
+power-spectrum match, and first differences of the phase offsets. The terms are written out on
 :class:`~ns_sdn.spectral_decomposition.Penalties`. All are evaluated on
 the scaled series and reported separately, unweighted, in the training
 history so a stage can be read as a trade-off, not a total.
@@ -140,8 +141,8 @@ def _criterion(
         target: ``(n,)`` scaled one-step targets, aligned with
             ``paths["yhat"]``.
         paths: Output of ``_SpectralNetwork.forward_sequence``; the keys
-            ``yhat``, ``amplitude``, ``frequency``, ``phase`` and ``trend``
-            are read as their weights require.
+            ``yhat``, ``amplitude``, ``frequency``, ``phase``, ``trend``
+            and ``offset`` are read as their weights require.
         weights: Penalty weights :math:`\lambda`.
         objective: ``"mse"`` or ``"huber"``.
         delta: Huber threshold :math:`\delta`.
@@ -174,5 +175,8 @@ def _criterion(
     if weights.spectrum > 0.0:
         parts["spectrum"] = _spectrum_loss(target, yhat, nfft)
         total = total + weights.spectrum * parts["spectrum"]
+    if weights.offset > 0.0:
+        parts["offset"] = torch.diff(paths["offset"], dim=0).pow(2).mean()
+        total = total + weights.offset * parts["offset"]
 
     return total, {key: float(value.detach()) for key, value in parts.items()}
