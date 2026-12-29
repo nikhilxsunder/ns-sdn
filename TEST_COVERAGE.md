@@ -72,7 +72,7 @@ src/ns_sdn/typing.py                                3      0   100%
 TOTAL                                            1096     57    95%
 Coverage HTML written to dir htmlcov
 Coverage XML written to file coverage.xml
-============================= 82 passed in 43.39s ==============================
+============================= 82 passed in 28.37s ==============================
 ```
 
 ## Running Test Coverage Locally
