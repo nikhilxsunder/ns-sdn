@@ -39,8 +39,9 @@ a public surface is listed under _Changed_.
 
 - The synthetic gallery example now fits the series twice, under the
   published weights (the trend head reproduces the series) and under a
-  soft-then-stiff cutoff schedule from a periodogram start (the planted
-  trend, the fixed sinusoid and most of the chirp come back), and reads the
+  soft-then-stiff cutoff schedule started from the periodogram of the
+  series' first half (the planted trend, the fixed sinusoid and the whole
+  chirp come back, and the spare component stays silent), and reads the
   predicted alignment as a forecaster-versus-decomposition trade-off.
 - The nuances page's first entry now derives why the trend head absorbs the
   series under the published weights, notes that it does so on the published

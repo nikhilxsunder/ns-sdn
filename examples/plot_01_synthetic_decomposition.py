@@ -31,9 +31,9 @@ The first fit uses the published penalty weights and shows what they do
 with a series like this: the trend head reproduces the series and the
 components carry nothing. The second fit changes two things, the drift
 penalties and where the frequencies start, and recovers the planted
-decomposition: the trend, the fixed sinusoid at its exact frequency, the
-chirp over most of its range, and a third component that carries almost
-nothing because almost nothing is left for it.
+decomposition: the straight-line trend, the fixed sinusoid at its
+frequency and amplitude, the chirp from its first cycle to its last, and
+a third component that carries nothing because nothing is left for it.
 
 Both fits are read with the same tools, which is the point: the
 identities the package guarantees hold for either, and only the
@@ -93,32 +93,50 @@ print(
 # %%
 # A fit that decomposes
 # ---------------------
-# Two changes. ``frequency_init="periodogram"`` starts the components at
-# the three largest peaks of the series' periodogram instead of near the
-# 0.69 radians per step that torch's initialization gives every
-# component; the loss is periodic in each frequency, with basins about
-# one cycle per sample wide, so a component started far from an
-# oscillation seldom reaches it. And the schedule carries drift penalties
-# that bind. Stage A pins the trend (:math:`\lambda_B = 100` says the
-# trend head may carry nothing faster than 0.1 radians per step) while
-# leaving the amplitudes and offsets soft enough to lock onto the
-# oscillations; stage B is :meth:`Penalties.from_cutoff`, which sets the
-# trend, amplitude and offset weights to :math:`\omega_c^{-2}` so that
-# none of those heads can carry a movement faster than
-# :math:`\omega_c = 0.05` radians per step (a period of 126 steps) more
-# cheaply than the sinusoids can. Starting stiff does not work: the heads
-# are random reads of the state at initialization and a stiff penalty
-# drives a component to silence before it finds anything. The learning
-# rates are lower than the first fit's because the phase-integrated loss
-# is sharp: at :math:`5 \times 10^{-3}` a component that has locked onto
-# an oscillation can be thrown back out of its basin.
+# Two changes. The first is the starting frequencies. The loss is periodic
+# in each frequency, with basins about one cycle per sample wide, so a
+# component started far from an oscillation seldom reaches it, and
+# torch's initialization starts every component near 0.69 radians per
+# step. The periodogram says where to start instead, but which stretch of
+# the series it is taken over matters when a frequency moves. The phase
+# integrates forward from the first step, so the frequency a component
+# needs at the start is the one the oscillation has at the start. The
+# whole-sample periodogram of a chirp peaks at its energy centroid, here
+# about 0.16, where the late, loud cycles are; a component started there
+# is out of phase with the opening of the chirp, and the cheapest repair
+# is to close its gate for the first two hundred steps. The periodogram
+# of the first half peaks near 0.10, and from there the component follows
+# the chirp up. Half the sample is the compromise: a shorter window sits
+# closer to the opening frequency but resolves the fixed sinusoid too
+# coarsely to stay in phase with it to the end.
+#
+# The second is a schedule whose drift penalties bind. Stage A pins the
+# trend (:math:`\lambda_B = 100` says the trend head may carry nothing
+# faster than 0.1 radians per step) while leaving the amplitudes and
+# offsets soft enough to lock onto the oscillations; stage B is
+# :meth:`Penalties.from_cutoff`, which sets the trend, amplitude and
+# offset weights to :math:`\omega_c^{-2}` so that none of those heads can
+# carry a movement faster than :math:`\omega_c = 0.05` radians per step (a
+# period of 126 steps) more cheaply than the sinusoids can. Starting
+# stiff does not work: the heads are random reads of the state at
+# initialization and a stiff penalty drives a component to silence before
+# it finds anything. The learning rates are lower than the first fit's
+# because the phase-integrated loss is sharp: at
+# :math:`5 \times 10^{-3}` a component that has locked onto an oscillation
+# can be thrown back out of its basin. Stage B is the longer one because
+# following the chirp is what it spends its steps on; at half the length
+# some seeds have not finished.
 
 schedule = (
     Stage(2e-3, 300, Penalties(trend=100.0, amplitude=1.0, frequency=10.0, offset=10.0)),
-    Stage(1e-3, 300, Penalties.from_cutoff(0.05)),
+    Stage(1e-3, 600, Penalties.from_cutoff(0.05)),
 )
-model = NSSDN(y, k=3, state_dim=32, frequency_init="periodogram", schedule=schedule, seed=0)
-print("periodogram starting frequencies:", model.initial_frequencies.round(3))
+whole = NSSDN(y, k=3, frequency_init="periodogram").initial_frequencies
+opening = NSSDN(y[: n // 2], k=3, frequency_init="periodogram").initial_frequencies
+print("periodogram peaks, whole sample:", whole.round(3))
+print("periodogram peaks, first half:  ", opening.round(3))
+
+model = NSSDN(y, k=3, state_dim=32, frequency_init=opening, schedule=schedule, seed=0)
 res = model.fit()
 print(res.summary())
 
@@ -184,16 +202,13 @@ plt.tight_layout()
 # -------------------
 # Effective amplitude, instantaneous frequency and gate per component,
 # the paper's Figures 4 and 5, with the planted values drawn through the
-# panels. One component sits on the fast sinusoid at 0.60 to two
-# decimals with the planted amplitude of 0.4. One carries the chirp, but
-# only from the point where the planted frequency climbs up to the
-# component's starting frequency: before that its gate holds it near
-# zero and the opening stretch of the chirp is left in the residual.
-# The third carries under two percent of the power, and the frequency
-# path of a component that silent means nothing; late in the sample it
-# drifts onto the chirp's frequency and begins to share the chirp with
-# the first, two components converging on one frequency, which is the
-# regime the nuances page names as the weakest for disentanglement.
+# panels. One component sits on the fast sinusoid at 0.60 with the
+# planted amplitude of 0.4. One carries the chirp: its frequency climbs
+# with the planted line and its amplitude steps up around step 300, more
+# gradually than the planted step because the cutoff limits how fast an
+# amplitude may move. The third is silent. Its frequency, near 2.0, is
+# off the top of the middle panel and means nothing: a component with no
+# power has no identified frequency.
 
 fig, axes = plt.subplots(3, 1, figsize=(10, 8), sharex=True)
 for j in range(res.k):
@@ -206,10 +221,11 @@ axes[1].plot(t, omega_slow, color="k", ls="--", lw=1, label="planted slow")
 axes[1].axhline(0.60, color="k", ls=":", lw=1, label="planted fast")
 axes[0].set_ylabel("effective amplitude")
 axes[1].set_ylabel("frequency (rad/step)")
+axes[1].set_ylim(0.0, 0.75)
 axes[2].set_ylabel("gate")
 axes[2].set_xlabel("step")
-for ax in axes:
-    ax.legend(loc="upper right", fontsize=8, ncol=2)
+for ax, loc in zip(axes, ("upper left", "center right", "upper left"), strict=True):
+    ax.legend(loc=loc, fontsize=8, ncol=2)
 axes[0].set_title("Amplitude, frequency and gate paths against the planted values")
 plt.tight_layout()
 
@@ -227,10 +243,11 @@ print("power share per component:   ", res.power_share.round(3))
 # ------------------
 # The same reading in permutation-invariant coordinates: the centroid and
 # dispersion of the power-weighted frequency measure, and how many
-# components it effectively uses. The centroid falls from the fast
-# component's frequency toward the chirp's as the chirp's amplitude
-# steps up, and the effective count moves from one toward two, which is
-# what two oscillations with a five-to-one power ratio give.
+# components it effectively uses. The centroid falls from between the
+# two oscillations toward the chirp's frequency as the chirp's amplitude
+# steps up. The effective count starts at two, when the oscillations have
+# similar power, and falls toward one as the chirp comes to dominate; the
+# silent component never enters it.
 
 state = res.spectral_state()
 print(state.summary())
@@ -265,15 +282,17 @@ plt.tight_layout()
 # nonlinear autoregression of the state and it forecasts well, with
 # components that carry nothing. Under the decomposition schedule the
 # sinusoids carry the oscillation forward through their phase and the
-# paths are readable, but the heads are no longer free to forecast,
-# and the one-step error is no better than the random walk's.
+# paths are readable, but the heads are no longer free to forecast: the
+# one-step error lands between the random walk's and the unconstrained
+# fit's. Where in between varies from run to run more than anything else
+# on this page.
 
 fwd = NSSDN(
     y,
     k=3,
     state_dim=32,
     alignment="predicted",
-    frequency_init="periodogram",
+    frequency_init=opening,
     schedule=schedule,
     seed=0,
 ).fit()
@@ -309,30 +328,25 @@ for name, values in variances.items():
 # the published one (see the user guide's nuances page). The sinusoids
 # carry the series only when every other head is held slower than the
 # oscillations, which is what :meth:`Penalties.from_cutoff` arranges,
-# and only when they start near the oscillations, which is what the
-# periodogram initialization arranges. The price is forecast skill: the
-# constrained fit predicts one step ahead no better than the random
-# walk, while the unconstrained one beats it by half, with components
-# that carry nothing.
+# and only when they start in phase with the oscillations, which is what
+# the opening-stretch periodogram arranges. The price is forecast skill:
+# trained as a forecaster, the constrained fit gives up part of the
+# unconstrained fit's advantage over the random walk.
 #
-# What comes back is then readable against the planted values. The fixed
-# sinusoid is found to two decimals, with its amplitude. The trend head
-# is the planted line. The chirp is found as one component whose
-# frequency rises with the planted one, but only from the point where
-# the planted frequency reaches the component's start: the periodogram
-# of a chirp is a plateau whose peak is its energy centroid, the
-# component locks on there, and because the phase integrates forward,
-# revising the frequency over the opening steps displaces the phase of
-# everything after them. The spare component stays silent, which is the
-# correct answer to a question with two oscillations in it.
+# What comes back is then readable against the planted values. The trend
+# head is the planted line. The fixed sinusoid is found to two decimals,
+# with its amplitude. The chirp is one component whose frequency rises
+# with the planted one over the whole sample. The spare component stays
+# silent, which is the correct answer to a question with two oscillations
+# in it. What does not come back is the sharpness of the amplitude step:
+# the same cutoff that keeps the amplitudes from carrying the series
+# smooths a thirty-step change into one several times as long.
 #
-# Starting the component at the chirp's opening frequency instead does
-# not reliably recover more: a component is in phase with a chirp only
-# over the stretch where the chirp passes its frequency, and the energy
-# centroid is where that stretch is longest. The data-driven start is
-# the robust one, and it gives the same answer under every seed; what
-# it cannot see is the part of a chirp the periodogram smears away from
-# its peak.
+# The starting frequencies are read off the data, not the planted
+# values, but the choice of window is a judgement. Taking the periodogram
+# over the whole sample is right for oscillations whose frequency holds
+# still; for one that moves, compare it with the opening stretch's, and
+# start from the latter when they disagree.
 #
 # On a real series there is no planted answer to check against, and a
 # component that is not silent has to be read through the same

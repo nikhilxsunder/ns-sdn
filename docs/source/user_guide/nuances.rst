@@ -59,12 +59,20 @@ then shows what it takes to get the planted decomposition back:
    than two cycles per sample, which are leakage from the trend and
    seed a component that reproduces the trend as a quarter-sine), with
    the head's weight at zero so each component begins at a constant
-   frequency.
+   frequency. For an oscillation whose frequency moves, take the peaks
+   over the opening stretch instead: the phase integrates forward, so a
+   component has to be in phase at the start, and the whole-sample
+   peak of a chirp is its energy centroid. On the gallery's series a
+   component started at that centroid shuts its gate for the first two
+   hundred steps, and one started from the first half's periodogram
+   follows the chirp throughout. Build a model on the opening stretch
+   with ``frequency_init="periodogram"``, read its
+   ``initial_frequencies``, and pass them to the full fit.
 3. **Soft, then stiff.** At initialization the heads are random reads
    of the state, and a stiff penalty applied from the first step drives
    a component to silence before it has locked onto anything. The
    example runs a stage that pins the trend alone before the cutoff
-   stage, at learning rates of :math:`2 \times 10^{-3}` and
+   stage, twice as long, at learning rates of :math:`2 \times 10^{-3}` and
    :math:`10^{-3}`; at :math:`5 \times 10^{-3}` the phase-integrated
    loss is sharp enough that a locked component can be thrown out of
    its basin.
