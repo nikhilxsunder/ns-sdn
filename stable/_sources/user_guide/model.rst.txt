@@ -148,7 +148,7 @@ first difference along time, and the bar the mean over steps and
 components. The two penalties shown are the published ones: they are the
 time-varying-parameter intuition that spectral parameters should move
 slowly, and they are what keeps the amplitude and frequency paths smooth
-enough to read. Four further terms are available through
+enough to read. Five further terms are available through
 :class:`~ns_sdn.spectral_decomposition.Penalties` and are off by default:
 
 ``phase_curvature``
@@ -164,9 +164,24 @@ enough to read. Four further terms are available through
    Mean squared difference of the rFFT power spectra of the emission and
    the target, which rewards the right frequency content independently
    of its timing.
+``offset``
+   Mean squared first difference of :math:`\phi_{t,k}`, which keeps the
+   offset head from steering each sinusoid point by point.
 
 Every part is reported unweighted in the result's ``history`` so a stage
 can be read as a trade-off rather than a total.
+
+The published weights are small enough that none of the penalties binds:
+the trend head, which is a linear read of a state that has seen the
+target, reproduces the series and the components carry little. A fit
+meant to be read as a decomposition sets the trend, amplitude and
+offset weights from a cutoff frequency with
+:meth:`~ns_sdn.spectral_decomposition.Penalties.from_cutoff` and starts
+the frequencies at the periodogram's peaks with
+``frequency_init="periodogram"``; the :doc:`nuances page <nuances>`
+derives the cutoff and the
+:doc:`synthetic example <../auto_examples/plot_01_synthetic_decomposition>`
+runs it.
 
 The schedule
 ------------

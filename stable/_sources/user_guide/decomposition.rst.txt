@@ -112,6 +112,17 @@ paces it, and the ``gate`` that switches it. A component whose gate sits
 near zero over a stretch is silent there whatever its raw amplitude
 says, which is why the figures plot the gated amplitude.
 
+Before reading any component, read the accounting: the variance of
+``oscillation`` against that of ``trend``, and ``power_share``. The
+trend head can reproduce the series on its own and under the published
+penalty weights it does, leaving the components nothing; a fit meant
+to be read as a decomposition needs
+:meth:`~ns_sdn.spectral_decomposition.Penalties.from_cutoff` and
+``frequency_init="periodogram"``, as the :doc:`nuances <nuances>` page
+explains and the
+:doc:`synthetic example <../auto_examples/plot_01_synthetic_decomposition>`
+shows.
+
 Two scales
 ----------
 

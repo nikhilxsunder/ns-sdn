@@ -157,7 +157,7 @@ Then:
 
    uv run pytest                                  # doctests + tests, with coverage
    uv run ruff check src/ns_sdn tests examples    # lint
-   uv run mypy                                    # type-check
+   uv run ty check                                # type-check
    uv run make -C docs html                       # docs, running the examples
    DOCS_PLOT_GALLERY=0 uv run make -C docs html   # docs, skipping the examples
 

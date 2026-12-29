@@ -6,19 +6,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta content="What NS-SDN does that a reader of the papers may not expect: the trend head absorbing the series, the weekly-fill frequency artifact, permutation identifiability, criteria caveats, short-schedule behaviour, and what reproduces across machines." name="description" />
+<meta content="What NS-SDN does that a reader of the papers may not expect: the trend head absorbing the series and the penalties, initialization and schedule that stop it, the weekly-fill frequency artifact, permutation identifiability, criteria caveats, short-schedule behaviour, and what reproduces across machines." name="description" />
 <meta property="og:title" content="Nuances" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/ns-sdn/stable/user_guide/nuances.html" />
 <meta property="og:site_name" content="ns-sdn" />
-<meta property="og:description" content="Things the model does that are correct, documented, and still surprising on first contact. Each entry says what happens, why, and what to do about it. The trend head absorbs the series: A GRU state with a linear trend head can represent the current level of the series almost perfectly, and under ..." />
+<meta property="og:description" content="Things the model does that are correct, documented, and still surprising on first contact. Each entry says what happens, why, and what to do about it. The trend head absorbs the series: Four of the five heads are linear reads of a state that has seen the observation the emission is scored against..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/ns-sdn/stable/_static/ns-sdn-mark.png" />
 <meta property="og:image:alt" content="ns-sdn" />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="ns-sdn Documentation" />
 <meta property="og:image:alt" content="ns-sdn Logo" />
 
-    <meta property="article:modified_time" content="2026-10-14T12:54:25+00:00" />
+    <meta property="article:modified_time" content="2026-12-29T12:12:38+00:00" />
     <title>Nuances &#8212; ns-sdn</title>
   
   
@@ -37,11 +37,12 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=18bd87630a240e9c25be" rel="stylesheet" />
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-codeautolink.css?v=b2176991" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/plot_directive.css" />
@@ -49,15 +50,15 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
-    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3724b800" />
     <link rel="stylesheet" type="text/css" href="../_static/consent.css?v=3e90de1a" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=18bd87630a240e9c25be"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
     <script src="../_static/documentation_options.js?v=8d563738"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
@@ -65,7 +66,7 @@
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
-    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){ dataLayer.push(arguments); }
@@ -85,12 +86,12 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/user_guide/nuances.07a8e324-84fc-40cc-b1f3-48fb6c5bb692.js"></script>
+    <script defer="defer" src="../_static/tippy/user_guide/nuances.66cc289b-d077-4b3d-8b52-ed5289570935.js"></script>
     <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'user_guide/nuances';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.23.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://nikhilxsunder.github.io/ns-sdn/switcher.json';
         DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'stable';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
@@ -108,7 +109,7 @@
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="1.0" />
-    <meta name="docbuild:last-update" content="2026-10-14"/>
+    <meta name="docbuild:last-update" content="2026-12-29"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -187,7 +188,7 @@
         "author": {"@id": "https://nikhilxsunder.github.io/ns-sdn/#author"},
         "license": "https://opensource.org/license/mit",
         "version": "1.0.0",
-        "dateModified": "2026-10-14",
+        "dateModified": "2026-12-29",
         "breadcrumb": {
           "@type": "BreadcrumbList",
           "itemListElement": [
@@ -216,7 +217,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
@@ -231,7 +233,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -242,7 +244,7 @@
   
     <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
 <div class="bd-header__inner bd-page-width">
-  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
     <span class="fa-solid fa-bars"></span>
   </button>
   
@@ -280,15 +282,15 @@
     data-bs-toggle="dropdown"
     aria-haspopup="listbox"
     aria-controls="pst-version-switcher-list-2"
-    aria-label="Version switcher list"
+    aria-label="Documentation version: Choose version"
   >
-    Choose version  <!-- this text may get changed later by javascript -->
+    Choose version  <!-- this text may get changed later by JavaScript -->
     <span class="caret"></span>
   </button>
   <div id="pst-version-switcher-list-2"
     class="version-switcher__menu dropdown-menu list-group-flush py-0"
     role="listbox" aria-labelledby="pst-version-switcher-button-2">
-    <!-- dropdown will be populated by javascript on page load -->
+    <!-- dropdown will be populated by JavaScript on page load -->
   </div>
 </div></div>
     
@@ -354,10 +356,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -366,14 +368,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
       
@@ -421,16 +423,16 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
 
   
-    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
       <span class="fa-solid fa-outdent"></span>
     </button>
   
@@ -444,7 +446,7 @@
       
       
       
-      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
       <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
@@ -515,14 +517,14 @@
 
 <div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
   <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
-    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
   </button>
   <ul class="dropdown-menu dropdown-menu-end">
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
-    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
   </ul>
 </div></div>
         
@@ -631,7 +633,7 @@
     
     <li class="breadcrumb-item breadcrumb-home">
       <a href="../index.html" class="nav-link" aria-label="Home">
-        <i class="fa-solid fa-home"></i>
+        <i class="fa-solid fa-house"></i>
       </a>
     </li>
     
@@ -661,30 +663,80 @@ on first contact. Each entry says what happens, why, and what to do
 about it.</p>
 <section id="the-trend-head-absorbs-the-series">
 <h2>The trend head absorbs the series<a class="headerlink" href="#the-trend-head-absorbs-the-series" title="Link to this heading">#</a></h2>
-<p>A GRU state with a linear trend head can represent the current level of
-the series almost perfectly, and under the filtered alignment the
-training target <em>is</em> the current observation. The cheapest way for the
-network to lower the loss early in training is therefore to route the
-series through <span class="math notranslate nohighlight">\(B_t\)</span> and leave the sinusoids small, and on short
-schedules that is what it does: <code class="docutils literal notranslate"><span class="pre">trend</span></code> tracks the series, the
-amplitudes are modest, and the frequencies settle wherever the
-initialization and the penalties leave them rather than at the
-oscillations in the data. The quickstart shows it on a series with two
-known sinusoids.</p>
-<p>Under the predicted alignment the same mechanism becomes persistence:
-the trend head reproduces <span class="math notranslate nohighlight">\(y_{t-1}\)</span> and the one-step error is the
-one-step change. On a synthetic chirp the package’s own tests found
-essentially none of the oscillatory variance in the components under
-that alignment, and the <code class="docutils literal notranslate"><span class="pre">trend</span></code> penalty does not change the outcome
-on its own.</p>
-<p>The published schedule is long (three thousand steps) and penalized
-precisely so that the amplitude and frequency paths become smooth,
-readable objects on a series with slow spectral structure; on the
-DGS10 run the components do carry structure, which is what the
-IEEE-ORSS figures show. Read any fit’s <code class="docutils literal notranslate"><span class="pre">power_share</span></code> and
-<code class="docutils literal notranslate"><span class="pre">oscillation</span></code> against <code class="docutils literal notranslate"><span class="pre">trend</span></code> before reading its components, and
-treat the frequency paths of a short exploratory fit as initialization
-plus drift, not as a spectrum.</p>
+<p>Four of the five heads are linear reads of a state that has seen the
+observation the emission is scored against. Under the filtered
+alignment the transition at <span class="math notranslate nohighlight">\(t\)</span> consumes <span class="math notranslate nohighlight">\(y_t\)</span> and the
+target is <span class="math notranslate nohighlight">\(y_t\)</span>; under the predicted alignment it consumes
+<span class="math notranslate nohighlight">\(y_{t-1}\)</span> and the cheapest emission is <span class="math notranslate nohighlight">\(y_{t-1}\)</span>. Either
+way the trend head <span class="math notranslate nohighlight">\(B_t = W_B h_t + b_B\)</span> can carry the series by
+itself, and so can the gated amplitudes (modulating a sinusoid point by
+point), the phase offsets (steering <span class="math notranslate nohighlight">\(\sin(\theta + \phi_t)\)</span> to
+any value in <span class="math notranslate nohighlight">\([-A, A]\)</span>) and, through the cumulative phase, the
+frequencies. The sinusoids are the one part of the emission that cannot
+reproduce an arbitrary series, so they are also the part the optimizer
+reaches for last.</p>
+<p>What stops that is the drift penalties, and only if they bind. A head
+that carries a sinusoid of amplitude <span class="math notranslate nohighlight">\(a\)</span> and frequency
+<span class="math notranslate nohighlight">\(\omega\)</span> radians per step pays <span class="math notranslate nohighlight">\(\lambda a^2 (1 - \cos\omega)
+\approx \lambda a^2 \omega^2 / 2\)</span> of penalty per row against the
+<span class="math notranslate nohighlight">\(a^2 / 2\)</span> of prediction loss it saves, so it is a cheaper carrier
+than the components whenever <span class="math notranslate nohighlight">\(\omega &lt; \lambda^{-1/2}\)</span>. The
+published weights (<span class="math notranslate nohighlight">\(\lambda_A = 2 \times 10^{-4}\)</span>,
+<span class="math notranslate nohighlight">\(\lambda_\omega = 8 \times 10^{-4}\)</span>, nothing on the trend or the
+offsets) put that cutoff near 70 radians per step, far above the
+Nyquist rate, so nothing binds: on the published DGS10 run the trend
+head is the scaled series
+with its daily noise, and the paper’s amplitude paths rise together
+exactly where the level is at its 2020 extreme, because they are reads
+of the same state rather than spectral amplitudes. The gallery’s
+<a class="reference internal" href="../auto_examples/plot_01_synthetic_decomposition.html"><span class="doc">synthetic example</span></a>
+shows the same thing on a series whose decomposition is known, and
+then shows what it takes to get the planted decomposition back:</p>
+<ol class="arabic simple">
+<li><p><strong>Penalties that bind.</strong>
+<a class="reference internal" href="../api/generated/ns_sdn.spectral_decomposition.Penalties.from_cutoff.html#ns_sdn.spectral_decomposition.Penalties.from_cutoff" title="ns_sdn.spectral_decomposition.Penalties.from_cutoff"><code class="xref py py-meth docutils literal notranslate"><span class="pre">from_cutoff()</span></code></a> sets
+the trend, amplitude and offset weights to <span class="math notranslate nohighlight">\(\omega_c^{-2}\)</span>, so
+that none of those heads can carry a movement faster than
+<span class="math notranslate nohighlight">\(\omega_c\)</span> more cheaply than the sinusoids. The offset weight
+is a new term (<code class="docutils literal notranslate"><span class="pre">offset</span></code>); without it the offsets absorb frequency
+corrections the <code class="docutils literal notranslate"><span class="pre">frequency</span></code> path does not show. The frequency
+weight is a smoothness prior of its own, and the fits are
+insensitive to it over two orders of magnitude.</p></li>
+<li><p><strong>A starting point near the data.</strong> The loss is periodic in each
+frequency with basins about one cycle per sample wide, and torch’s
+initialization starts every component near 0.69 radians per unit
+time. <code class="docutils literal notranslate"><span class="pre">frequency_init=&quot;periodogram&quot;</span></code> starts them at the
+<span class="math notranslate nohighlight">\(K\)</span> largest periodogram peaks instead (ignoring peaks slower
+than two cycles per sample, which are leakage from the trend and
+seed a component that reproduces the trend as a quarter-sine), with
+the head’s weight at zero so each component begins at a constant
+frequency. For an oscillation whose frequency moves, take the peaks
+over the opening stretch instead: the phase integrates forward, so a
+component has to be in phase at the start, and the whole-sample
+peak of a chirp is its energy centroid. On the gallery’s series a
+component started at that centroid shuts its gate for the first two
+hundred steps, and one started from the first half’s periodogram
+follows the chirp throughout. Build a model on the opening stretch
+with <code class="docutils literal notranslate"><span class="pre">frequency_init=&quot;periodogram&quot;</span></code>, read its
+<code class="docutils literal notranslate"><span class="pre">initial_frequencies</span></code>, and pass them to the full fit.</p></li>
+<li><p><strong>Soft, then stiff.</strong> At initialization the heads are random reads
+of the state, and a stiff penalty applied from the first step drives
+a component to silence before it has locked onto anything. The
+example runs a stage that pins the trend alone before the cutoff
+stage, twice as long, at learning rates of <span class="math notranslate nohighlight">\(2 \times 10^{-3}\)</span> and
+<span class="math notranslate nohighlight">\(10^{-3}\)</span>; at <span class="math notranslate nohighlight">\(5 \times 10^{-3}\)</span> the phase-integrated
+loss is sharp enough that a locked component can be thrown out of
+its basin.</p></li>
+</ol>
+<p>Two things follow. A forecaster and a decomposition are different fits
+of the same network: with its heads unconstrained the trend head is a
+nonlinear autoregression of the state and forecasts better than the
+constrained fit on the synthetic series, so the published forecasting
+results and a reading of the paths as a spectrum do not come from the
+same weights. And a fit’s components mean something only after the
+accounting has been done: <code class="docutils literal notranslate"><span class="pre">power_share</span></code>, the variance of
+<code class="docutils literal notranslate"><span class="pre">oscillation</span></code> against <code class="docutils literal notranslate"><span class="pre">trend</span></code>, and a period shorter than the
+sample, before any path is read.</p>
 </section>
 <section id="the-weekly-fill-artifact">
 <h2>The weekly-fill artifact<a class="headerlink" href="#the-weekly-fill-artifact" title="Link to this heading">#</a></h2>
@@ -749,12 +801,14 @@ decisions that matter.</p>
 </section>
 <section id="short-schedules-are-exploratory">
 <h2>Short schedules are exploratory<a class="headerlink" href="#short-schedules-are-exploratory" title="Link to this heading">#</a></h2>
-<p>Every example in this documentation fits in seconds with a one-stage
+<p>Most examples in this documentation fit in seconds with a one-stage
 schedule of tens of steps. That is enough to exercise the API and to
 see the shapes and identities, and not enough for the components to
-mean anything. Fits reported in a paper should use the published
-schedule or a documented alternative, with <code class="docutils literal notranslate"><span class="pre">seed</span></code> set and a seed
-sweep for any claim about a particular component.</p>
+mean anything; the synthetic gallery example, which is meant to be read
+as a decomposition, runs the two-stage cutoff schedule described above.
+Fits reported in a paper should use the published schedule or a
+documented alternative, with <code class="docutils literal notranslate"><span class="pre">seed</span></code> set and a seed sweep for any
+claim about a particular component.</p>
 </section>
 <section id="what-reproduces-across-machines">
 <h2>What reproduces across machines<a class="headerlink" href="#what-reproduces-across-machines" title="Link to this heading">#</a></h2>
@@ -810,7 +864,7 @@ threads is usually the fastest setting for the published size.</p>
             
             
               
-                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
                 <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
@@ -862,9 +916,9 @@ threads is usually the fastest setting for the published size.</p>
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be"></script>
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1016,8 +1070,8 @@ threads is usually the fastest setting for the published size.</p>
           trademark of the Federal Reserve Bank of St. Louis.
         </p>
         <p class="ns-footer__build">
-          ns-sdn 1.0.0 &middot; updated 2026-10-14 &middot; built with
-          <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0
+          ns-sdn 1.0.0 &middot; updated 2026-12-29 &middot; built with
+          <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
             >PyData Sphinx Theme</a
