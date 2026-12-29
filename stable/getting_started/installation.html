@@ -11,14 +11,14 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://nikhilxsunder.github.io/ns-sdn/stable/getting_started/installation.html" />
 <meta property="og:site_name" content="ns-sdn" />
-<meta property="og:description" content="Requirements: ns-sdn supports CPython 3.12, 3.13 and 3.14 on Linux, macOS and Windows. The core needs numpy and torch; everything else is an extra:,,, Extra, Installs, Switches on,,,(none), numpy, torch, The model, the result, the spectral state. Inputs are array-likes; outputs are numpy.ndarray ..." />
+<meta property="og:description" content="Requirements: ns-sdn supports CPython 3.12, 3.13 and 3.14 on Linux, macOS and Windows. The core needs numpy, torch and cultivars-engine; everything else is an extra:,,, Extra, Installs, Switches on,,,(none), numpy, torch, cultivars-engine, The model, the result, the spectral state. Inputs are arr..." />
 <meta property="og:image" content="https://nikhilxsunder.github.io/ns-sdn/stable/_static/ns-sdn-mark.png" />
 <meta property="og:image:alt" content="ns-sdn" />
 <meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="ns-sdn Documentation" />
 <meta property="og:image:alt" content="ns-sdn Logo" />
 
-    <meta property="article:modified_time" content="2026-12-29T12:12:38+00:00" />
+    <meta property="article:modified_time" content="2026-12-29T12:26:46+00:00" />
     <title>Installation &#8212; ns-sdn</title>
   
   
@@ -60,7 +60,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -86,7 +86,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/getting_started/installation.944bc45b-f28b-41e3-837a-eef25e978bd8.js"></script>
+    <script defer="defer" src="../_static/tippy/getting_started/installation.dba439e5-3f94-4840-8626-58a25e8ea975.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'getting_started/installation';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
@@ -106,7 +106,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0" />
+  <meta name="docsearch:version" content="1.1" />
     <meta name="docbuild:last-update" content="2026-12-29"/>
   
     
@@ -122,7 +122,7 @@
         "@type": "SoftwareSourceCode",
         "@id": "https://github.com/nikhilxsunder/ns-sdn#software",
         "name": "ns-sdn",
-        "alternateName": "ns-sdn 1.0.0",
+        "alternateName": "ns-sdn 1.1.0",
         "description": "Non-Stationary Spectral Decomposition Network: a neural state-space model emitting an interpretable time-varying spectral decomposition of economic and financial time series, on numpy and torch.",
         "codeRepository": "https://github.com/nikhilxsunder/ns-sdn",
         "url": "https://nikhilxsunder.github.io/ns-sdn/",
@@ -130,7 +130,7 @@
         "sameAs": "https://doi.org/10.5281/zenodo.23368625",
         "programmingLanguage": {"@type": "ComputerLanguage", "name": "Python"},
         "runtimePlatform": "Python 3.12+",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "license": "https://opensource.org/license/mit",
         "isAccessibleForFree": true,
         "applicationCategory": "Econometrics",
@@ -146,7 +146,7 @@
           "name": "ns-sdn",
           "operatingSystem": "Linux, macOS, Windows",
           "applicationCategory": "DeveloperApplication",
-          "softwareVersion": "1.0.0",
+          "softwareVersion": "1.1.0",
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
         }
       },
@@ -185,7 +185,7 @@
         "about": {"@id": "https://github.com/nikhilxsunder/ns-sdn#software"},
         "author": {"@id": "https://nikhilxsunder.github.io/ns-sdn/#author"},
         "license": "https://opensource.org/license/mit",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "dateModified": "2026-12-29",
         "breadcrumb": {
           "@type": "BreadcrumbList",
@@ -649,8 +649,8 @@
 <section id="requirements">
 <h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h2>
 <p>ns-sdn supports CPython 3.12, 3.13 and 3.14 on Linux, macOS and Windows.
-The core needs <a class="reference external" href="https://numpy.org/doc/stable/reference/index.html#module-numpy" title="(in NumPy v2.5)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">numpy</span></code></a> and <a class="reference external" href="https://docs.pytorch.org/docs/stable/torch.html#module-torch" title="(in PyTorch v2.16)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch</span></code></a>; everything else is an
-extra:</p>
+The core needs <a class="reference external" href="https://numpy.org/doc/stable/reference/index.html#module-numpy" title="(in NumPy v2.5)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">numpy</span></code></a>, <a class="reference external" href="https://docs.pytorch.org/docs/stable/torch.html#module-torch" title="(in PyTorch v2.16)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch</span></code></a> and <code class="docutils literal notranslate"><span class="pre">cultivars-engine</span></code>;
+everything else is an extra:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 18.0%" />
@@ -665,7 +665,7 @@ extra:</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><em>(none)</em></p></td>
-<td><p>numpy, torch</p></td>
+<td><p>numpy, torch, cultivars-engine</p></td>
 <td><p>The model, the result, the spectral state. Inputs are array-likes;
 outputs are <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> and plain records.</p></td>
 </tr>
@@ -711,7 +711,7 @@ uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"ns-sdn[pa
 <input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
 <label aria-controls="sd-tab-item-2-content" class="sd-tab-label" for="sd-tab-item-2">
 Pinned</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
-<pre class="literal-block">pip install &quot;ns-sdn==1.0.0&quot;</pre>
+<pre class="literal-block">pip install &quot;ns-sdn==1.1.0&quot;</pre>
 </div>
 </div>
 <p>Pin the exact version in anything that must reproduce: a paper’s
@@ -979,7 +979,7 @@ exploration reproduces.</p>
           </p>
           <pre
             class="ns-footer__code"
-          ><code>pip install ns-sdn==1.0.0</code></pre>
+          ><code>pip install ns-sdn==1.1.0</code></pre>
         </div>
 
         <nav class="ns-footer__links" aria-label="Resources">
@@ -1071,7 +1071,7 @@ exploration reproduces.</p>
           trademark of the Federal Reserve Bank of St. Louis.
         </p>
         <p class="ns-footer__build">
-          ns-sdn 1.0.0 &middot; updated 2026-12-29 &middot; built with
+          ns-sdn 1.1.0 &middot; updated 2026-12-29 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

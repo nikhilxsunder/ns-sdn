@@ -8,8 +8,8 @@ Requirements
 ------------
 
 ns-sdn supports CPython 3.12, 3.13 and 3.14 on Linux, macOS and Windows.
-The core needs :mod:`numpy` and :mod:`torch`; everything else is an
-extra:
+The core needs :mod:`numpy`, :mod:`torch` and ``cultivars-engine``;
+everything else is an extra:
 
 .. list-table::
    :header-rows: 1
@@ -19,7 +19,7 @@ extra:
      - Installs
      - Switches on
    * - *(none)*
-     - numpy, torch
+     - numpy, torch, cultivars-engine
      - The model, the result, the spectral state. Inputs are array-likes;
        outputs are :class:`numpy.ndarray` and plain records.
    * - ``pandas``

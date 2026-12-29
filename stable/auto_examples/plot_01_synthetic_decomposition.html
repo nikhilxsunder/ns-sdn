@@ -59,7 +59,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -85,7 +85,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/auto_examples/plot_01_synthetic_decomposition.c9632937-2483-4b18-8d55-1d119824714c.js"></script>
+    <script defer="defer" src="../_static/tippy/auto_examples/plot_01_synthetic_decomposition.fc032519-83d3-453d-b90f-e6daa03290a2.js"></script>
     <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'auto_examples/plot_01_synthetic_decomposition';</script>
@@ -107,7 +107,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0" />
+  <meta name="docsearch:version" content="1.1" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -122,7 +122,7 @@
         "@type": "SoftwareSourceCode",
         "@id": "https://github.com/nikhilxsunder/ns-sdn#software",
         "name": "ns-sdn",
-        "alternateName": "ns-sdn 1.0.0",
+        "alternateName": "ns-sdn 1.1.0",
         "description": "Non-Stationary Spectral Decomposition Network: a neural state-space model emitting an interpretable time-varying spectral decomposition of economic and financial time series, on numpy and torch.",
         "codeRepository": "https://github.com/nikhilxsunder/ns-sdn",
         "url": "https://nikhilxsunder.github.io/ns-sdn/",
@@ -130,7 +130,7 @@
         "sameAs": "https://doi.org/10.5281/zenodo.23368625",
         "programmingLanguage": {"@type": "ComputerLanguage", "name": "Python"},
         "runtimePlatform": "Python 3.12+",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "license": "https://opensource.org/license/mit",
         "isAccessibleForFree": true,
         "applicationCategory": "Econometrics",
@@ -146,7 +146,7 @@
           "name": "ns-sdn",
           "operatingSystem": "Linux, macOS, Windows",
           "applicationCategory": "DeveloperApplication",
-          "softwareVersion": "1.0.0",
+          "softwareVersion": "1.1.0",
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
         }
       },
@@ -185,7 +185,7 @@
         "about": {"@id": "https://github.com/nikhilxsunder/ns-sdn#software"},
         "author": {"@id": "https://nikhilxsunder.github.io/ns-sdn/#author"},
         "license": "https://opensource.org/license/mit",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "breadcrumb": {
           "@type": "BreadcrumbList",
           "itemListElement": [
@@ -711,7 +711,7 @@ or the phase offsets at all.</p>
 </span>    <span class="sa">f</span><span class="s2">"</span><span class="s2">series variance </span><span class="si">{</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.var.html#numpy.var" title="numpy.var"><span class="n">np</span><span class="o">.</span><span class="n">var</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">y</span></a><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>published weights: trend variance 0.8476, components' variance 0.0008, series variance 0.8482
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>published weights: trend variance 0.8461, components' variance 0.0005, series variance 0.8482
 </pre></div>
 </div>
 </section>
@@ -766,17 +766,17 @@ some seeds have not finished.</p>
 periodogram peaks, first half:   [0.105 0.602 2.068]
                                        NSSDN(k=3) Results
 ================================================================================================
-Model:          NSSDN(k=3, d=32, gru, filtered)  Log-likelihood:                           8.238
-Objective:                                  mse  AIC:                                   7637.524
-Scaling:                                 minmax  BIC:                                  23602.622
-Observations:                               479  HQIC:                                 13913.608
-Parameters:                                3827  One-step RMSE:                         0.237845
-Gating:                                    True  Emission RMSE:                          0.11722
+Model:          NSSDN(k=3, d=32, gru, filtered)  Log-likelihood:                          15.636
+Objective:                                  mse  AIC:                                   7622.729
+Scaling:                                 minmax  BIC:                                  23587.827
+Observations:                               479  HQIC:                                 13898.813
+Parameters:                                3827  One-step RMSE:                           0.2342
+Gating:                                    True  Emission RMSE:                         0.116291
 ------------------------------------------------------------------------------------------------
                 mean amp   mean freq   period   mean gate      mix   power share
-component 1       1.5806      0.1400     44.9       0.579   +0.552         0.851
-component 2       0.6871      0.6000     10.5       0.448   +0.586         0.149
-component 3       0.0349      2.0479      3.1       0.103   -0.166         0.000
+component 1       1.5536      0.1400     44.9       0.579   +0.562         0.851
+component 2       0.6654      0.6000     10.5       0.440   +0.605         0.149
+component 3       0.0443      2.0480      3.1       0.117   -0.144         0.000
 ================================================================================================
 Filtered alignment: the emission at t conditions on y[t], so emission is a reconstruction of the
 observed series and fittedvalues report the emission at t as the one-step forecast of y[t+1]
@@ -801,8 +801,8 @@ less closely here because the heads are no longer allowed to.</p>
 </span>        <span class="sa">f</span><span class="s2">"</span><span class="s2">one-step RMSE </span><span class="si">{</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ufunc.html#numpy.ufunc" title="numpy.ufunc"><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span></a><span class="p">(</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="float"><span class="n">fit</span><span class="o">.</span><span class="n">sigma2</span></a><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>published weights: identity True, emission RMSE 0.0352, one-step RMSE 0.2241
-    decomposition: identity True, emission RMSE 0.1172, one-step RMSE 0.2378
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>published weights: identity True, emission RMSE 0.0312, one-step RMSE 0.2246
+    decomposition: identity True, emission RMSE 0.1163, one-step RMSE 0.2342
 </pre></div>
 </div>
 </section>
@@ -848,10 +848,10 @@ components account for, <code class="docutils literal notranslate"><span class="
 <img alt="published weights: the trend head, decomposition: the trend head, published weights: the components, decomposition: the components" class="sphx-glr-single-img" src="../_images/sphx_glr_plot_01_synthetic_decomposition_002.png" srcset="../_images/sphx_glr_plot_01_synthetic_decomposition_002.png"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>                          series variance   0.8482
                    planted trend variance   0.3072
              planted oscillation variance   0.5613
-        trend, published weights variance   0.8476
-  oscillation, published weights variance   0.0008
-            trend, decomposition variance   0.2903
-      oscillation, decomposition variance   0.5385
+        trend, published weights variance   0.8461
+  oscillation, published weights variance   0.0005
+            trend, decomposition variance   0.2929
+      oscillation, decomposition variance   0.5392
 correlation of the fitted trend with the planted trend: 0.998
 correlation of the fitted oscillation with the planted one: 0.988
 </pre></div>
@@ -897,7 +897,7 @@ power has no identified frequency.</p>
 </span><a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#print"><span class="nb">print</span></a><span class="p">(</span><span class="s2">"</span><span class="s2">power share per component:   </span><span class="s2">"</span><span class="p">,</span> <a class="sphx-glr-backref-module-ns_sdn-spectral_decomposition sphx-glr-backref-type-py-property reference internal" href="../api/generated/ns_sdn.spectral_decomposition.NSSDNResult.power_share.html#ns_sdn.spectral_decomposition.NSSDNResult.power_share" title="ns_sdn.spectral_decomposition.NSSDNResult.power_share"><span class="n">res</span><span class="o">.</span><span class="n">power_share</span><span class="o">.</span><span class="n">round</span></a><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <img alt="Amplitude, frequency and gate paths against the planted values" class="sphx-glr-single-img" src="../_images/sphx_glr_plot_01_synthetic_decomposition_003.png" srcset="../_images/sphx_glr_plot_01_synthetic_decomposition_003.png"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>mean frequency per component: [0.14  0.6   2.048]
-frequency range per component: [0.091 0.599 2.039] to [0.2   0.601 2.055]
+frequency range per component: [0.092 0.599 2.04 ] to [0.201 0.601 2.056]
 power share per component:    [0.851 0.149 0.   ]
 </pre></div>
 </div>
@@ -940,13 +940,13 @@ Rows:                              480  Disentanglement:                 1.000
 Active threshold:                 0.01  Mean active:                      2.00
 --------------------------------------------------------------------------------
 coordinate                               min / mean / max
-centroid                         0.2014 / 0.2609 / 0.3698
-dispersion                        0.095 / 0.1831 / 0.2541
-effective count                       1.25 / 1.66 / 2.002
-participation ratio                     1.124 / 1.552 / 2
-velocity                  7.043e-05 / 0.001026 / 0.002482
-velocity (frequency)      3.05e-06 / 0.0005385 / 0.002467
-velocity (mass)          2.883e-06 / 0.0004882 / 0.001513
+centroid                         0.2013 / 0.2602 / 0.3567
+dispersion                      0.09483 / 0.1834 / 0.2544
+effective count                     1.249 / 1.662 / 2.002
+participation ratio                 1.123 / 1.554 / 2.001
+velocity                  5.721e-05 / 0.001031 / 0.002772
+velocity (frequency)     3.204e-06 / 0.0005694 / 0.002736
+velocity (mass)          4.477e-06 / 0.0004617 / 0.001414
 ================================================================================
 Diagnostics of a model trained on the prediction criterion alone; nothing here
 enters a loss.
@@ -1000,11 +1000,11 @@ on this page.</p>
 </span>    <a class="sphinx-codeautolink-a" href="https://docs.python.org/3/builtins/functions.html#print"><span class="nb">print</span></a><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="s2">oscillation variance, </span><span class="si">{</span><a class="sphx-glr-backref-module-builtins sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="str"><span class="n">name</span></a><span class="si">:</span><span class="s2">&gt;34s</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.var.html#numpy.var" title="numpy.var"><span class="n">np</span><span class="o">.</span><span class="n">var</span></a><span class="p">(</span><a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span class="n">values</span></a><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>one-step RMSE,                        random walk: 0.2166
-one-step RMSE,       predicted, published weights: 0.1168
-one-step RMSE,  predicted, decomposition schedule: 0.1370
-one-step RMSE,   filtered, decomposition schedule: 0.2378
-oscillation variance,       predicted, published weights: 0.0009
-oscillation variance,  predicted, decomposition schedule: 0.5276
+one-step RMSE,       predicted, published weights: 0.1153
+one-step RMSE,  predicted, decomposition schedule: 0.1894
+one-step RMSE,   filtered, decomposition schedule: 0.2342
+oscillation variance,       predicted, published weights: 0.0021
+oscillation variance,  predicted, decomposition schedule: 0.5067
 oscillation variance,                            planted: 0.5613
 </pre></div>
 </div>
@@ -1041,7 +1041,7 @@ component that is not silent has to be read through the same
 accounting that told these two fits apart: <code class="docutils literal notranslate"><span class="pre">power_share</span></code>, the
 variance of <code class="docutils literal notranslate"><span class="pre">oscillation</span></code> against <code class="docutils literal notranslate"><span class="pre">trend</span></code>, a period shorter than
 the sample, and a start that was chosen rather than inherited.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 30.206 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (1 minutes 56.100 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-auto-examples-plot-01-synthetic-decomposition-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../_downloads/4dea314890a4c98c17f1d32808bab378/plot_01_synthetic_decomposition.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">plot_01_synthetic_decomposition.ipynb</span></code></a></p>
@@ -1189,7 +1189,7 @@ the sample, and a start that was chosen rather than inherited.</p>
           </p>
           <pre
             class="ns-footer__code"
-          ><code>pip install ns-sdn==1.0.0</code></pre>
+          ><code>pip install ns-sdn==1.1.0</code></pre>
         </div>
 
         <nav class="ns-footer__links" aria-label="Resources">
@@ -1281,7 +1281,7 @@ the sample, and a start that was chosen rather than inherited.</p>
           trademark of the Federal Reserve Bank of St. Louis.
         </p>
         <p class="ns-footer__build">
-          ns-sdn 1.0.0 &middot; built with
+          ns-sdn 1.1.0 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"

@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="ns-sdn Documentation" />
 <meta property="og:image:alt" content="ns-sdn Logo" />
 
-    <meta property="article:modified_time" content="2026-12-29T12:12:38+00:00" />
+    <meta property="article:modified_time" content="2026-12-29T12:26:46+00:00" />
     <title>Release notes &#8212; ns-sdn</title>
   
   
@@ -60,7 +60,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../_static/documentation_options.js?v=fc837d61"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -86,7 +86,7 @@
             </script>
     <script defer="defer" src="https://unpkg.com/@popperjs/core@2"></script>
     <script defer="defer" src="https://unpkg.com/tippy.js@6"></script>
-    <script defer="defer" src="../_static/tippy/project/release_notes.29df07a1-0d26-4509-a37a-b9fd48cdff6a.js"></script>
+    <script defer="defer" src="../_static/tippy/project/release_notes.0dea1835-904d-4f6c-aa62-26f5e4f37a15.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'project/release_notes';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.26.0';
@@ -106,7 +106,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.0" />
+  <meta name="docsearch:version" content="1.1" />
     <meta name="docbuild:last-update" content="2026-12-29"/>
   
     
@@ -122,7 +122,7 @@
         "@type": "SoftwareSourceCode",
         "@id": "https://github.com/nikhilxsunder/ns-sdn#software",
         "name": "ns-sdn",
-        "alternateName": "ns-sdn 1.0.0",
+        "alternateName": "ns-sdn 1.1.0",
         "description": "Non-Stationary Spectral Decomposition Network: a neural state-space model emitting an interpretable time-varying spectral decomposition of economic and financial time series, on numpy and torch.",
         "codeRepository": "https://github.com/nikhilxsunder/ns-sdn",
         "url": "https://nikhilxsunder.github.io/ns-sdn/",
@@ -130,7 +130,7 @@
         "sameAs": "https://doi.org/10.5281/zenodo.23368625",
         "programmingLanguage": {"@type": "ComputerLanguage", "name": "Python"},
         "runtimePlatform": "Python 3.12+",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "license": "https://opensource.org/license/mit",
         "isAccessibleForFree": true,
         "applicationCategory": "Econometrics",
@@ -146,7 +146,7 @@
           "name": "ns-sdn",
           "operatingSystem": "Linux, macOS, Windows",
           "applicationCategory": "DeveloperApplication",
-          "softwareVersion": "1.0.0",
+          "softwareVersion": "1.1.0",
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
         }
       },
@@ -185,7 +185,7 @@
         "about": {"@id": "https://github.com/nikhilxsunder/ns-sdn#software"},
         "author": {"@id": "https://nikhilxsunder.github.io/ns-sdn/#author"},
         "license": "https://opensource.org/license/mit",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "dateModified": "2026-12-29",
         "breadcrumb": {
           "@type": "BreadcrumbList",
@@ -658,7 +658,10 @@ for the 1.x line; a change that alters the output of the default
 configuration on the published data is a major version, and every change to
 a public surface is listed under <em>Changed</em>.</p>
 <section id="unreleased">
-<h2><a class="reference external" href="https://github.com/nikhilxsunder/ns-sdn/compare/v1.0.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
+<h2><a class="reference external" href="https://github.com/nikhilxsunder/ns-sdn/compare/v1.1.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
+</section>
+<section id="id1">
+<span id="110---2026-12-29"></span><h2><a class="reference external" href="https://github.com/nikhilxsunder/ns-sdn/compare/v1.0.0...v1.1.0">1.1.0</a> - 2026-12-29<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <section id="added">
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
 <ul class="simple">
@@ -688,6 +691,8 @@ published weights.</p></li>
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cultivars-engine==0.0.8</span></code> is now a runtime dependency, pinned to the
+version <code class="docutils literal notranslate"><span class="pre">cultivars</span></code> pins, alongside <code class="docutils literal notranslate"><span class="pre">numpy&gt;=1.26</span></code> and <code class="docutils literal notranslate"><span class="pre">torch&gt;=2.2</span></code>.</p></li>
 <li><p>The synthetic gallery example now fits the series twice, under the
 published weights (the trend head reproduces the series) and under a
 soft-then-stiff cutoff schedule started from the periodogram of the
@@ -707,14 +712,14 @@ configured under <code class="docutils literal notranslate"><span class="pre">[t
 is zero and the new initialization is <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code> unless asked for.</p>
 </section>
 </section>
-<section id="id1">
-<span id="100---2026-10-14"></span><h2><a class="reference external" href="https://github.com/nikhilxsunder/ns-sdn/compare/v1.0.0a1...v1.0.0">1.0.0</a> - 2026-10-14<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<section id="id2">
+<span id="100---2026-10-14"></span><h2><a class="reference external" href="https://github.com/nikhilxsunder/ns-sdn/compare/v1.0.0a1...v1.0.0">1.0.0</a> - 2026-10-14<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <p>First stable release. The API of 1.0.0a1 is frozen as the 1.x contract: the
 IEEE-ORSS model through the cultivars model-fit-result pattern, the spectral
 state, the documentation site, the signed release pipeline and the Zenodo
 archive.</p>
-<section id="id2">
-<span id="added-1"></span><h3>Added<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<section id="id3">
+<span id="added-1"></span><h3>Added<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Documentation site (<code class="docutils literal notranslate"><span class="pre">docs/</span></code>): getting started, a user guide (model,
 decomposition, forecasting, spectral state, conventions, nuances), the API
@@ -748,8 +753,8 @@ suite (15 tests, including the pin on the published 58,849-parameter
 count) had been dropped from the tree before the <code class="docutils literal notranslate"><span class="pre">1.0.0a1</span></code> commit.</p></li>
 </ul>
 </section>
-<section id="id3">
-<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<section id="id4">
+<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">Development</span> <span class="pre">Status</span> <span class="pre">::</span> <span class="pre">5</span> <span class="pre">-</span> <span class="pre">Production/Stable</span></code>; the documentation’s
 version-warning banner is on, so a reader of <code class="docutils literal notranslate"><span class="pre">dev</span></code> or of an old release is
@@ -789,8 +794,8 @@ instead of zero. Two unit masses at 1.0 and 1.5 returned 0.0 rather than
 <span id="100a1---2026-10-14"></span><h2><a class="reference external" href="https://github.com/nikhilxsunder/ns-sdn/releases/tag/v1.0.0a1">1.0.0a1</a> - 2026-10-14<a class="headerlink" href="#a1-2026-10-14" title="Link to this heading">#</a></h2>
 <p>First functional release: the IEEE-ORSS model through the cultivars
 model-fit-result pattern.</p>
-<section id="id4">
-<span id="added-2"></span><h3>Added<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<section id="id5">
+<span id="added-2"></span><h3>Added<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">NSSDN</span></code>, the validated specification, with the published configuration as
 its defaults (sixteen components, a 128-dimensional GRU state, the filtered
@@ -828,8 +833,8 @@ object.</p></li>
 </ul>
 </section>
 </section>
-<section id="id5">
-<span id="001---2026-08-19"></span><h2><a class="reference external" href="https://pypi.org/project/ns-sdn/0.0.1/">0.0.1</a> - 2026-08-19<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<section id="id6">
+<span id="001---2026-08-19"></span><h2><a class="reference external" href="https://pypi.org/project/ns-sdn/0.0.1/">0.0.1</a> - 2026-08-19<a class="headerlink" href="#id6" title="Link to this heading">#</a></h2>
 <p>Name reservation on PyPI. No functionality.</p>
 </section>
 </section>
@@ -883,22 +888,23 @@ object.</p></li>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">Release notes</a></li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#changelog">Changelog</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">Unreleased</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">Unreleased</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">1.1.0 - 2026-12-29</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#added">Added</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">1.0.0 - 2026-10-14</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Changed</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1.0.0 - 2026-10-14</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Changed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed">Fixed</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a1-2026-10-14">1.0.0a1 - 2026-10-14</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Added</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">0.0.1 - 2026-08-19</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">0.0.1 - 2026-08-19</a></li>
 </ul>
 </li>
 </ul>
@@ -995,7 +1001,7 @@ object.</p></li>
           </p>
           <pre
             class="ns-footer__code"
-          ><code>pip install ns-sdn==1.0.0</code></pre>
+          ><code>pip install ns-sdn==1.1.0</code></pre>
         </div>
 
         <nav class="ns-footer__links" aria-label="Resources">
@@ -1087,7 +1093,7 @@ object.</p></li>
           trademark of the Federal Reserve Bank of St. Louis.
         </p>
         <p class="ns-footer__build">
-          ns-sdn 1.0.0 &middot; updated 2026-12-29 &middot; built with
+          ns-sdn 1.1.0 &middot; updated 2026-12-29 &middot; built with
           <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0
           and the
           <a href="https://pydata-sphinx-theme.readthedocs.io/"
